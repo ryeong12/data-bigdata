@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빅데이터 웹교과서</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 배치: 첫 화면은 수집→전처리→시각화 흐름을 그대로 보여 주는 세 단계 버튼, 안쪽 화면은 단원색 띠가 있는 한 열 읽기 화면 */
+:root{
+  --bg:#f3f6fb;--card:#ffffff;--ink:#1b2740;--mute:#56637e;--line:#d9e0ee;
+  --brand:#2f4fcf;--brandtone:#e8edff;--onacc:#ffffff;
+  --ok:#17744a;--okbg:#e2f5ea;--no:#b3304a;--nobg:#fde9ed;--warn:#7a5700;--warnbg:#fff3d1;
+  --t1:#fff0e3;--s1:#b04a10;--t2:#e3f5ea;--s2:#17744a;--t3:#e8edff;--s3:#2f4fcf;
+  --c-a:#c2417a;--c-b:#2f6fdd;
+  --display:"Jua","Noto Sans KR","Malgun Gothic",sans-serif;
+  --body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f1626;--card:#172036;--ink:#e6ebf8;--mute:#a4b0cb;--line:#2b3757;
+  --brand:#8ea5ff;--brandtone:#222e55;--onacc:#0f1626;
+  --ok:#74d9a4;--okbg:#153a29;--no:#ff8fa5;--nobg:#401b27;--warn:#f3d27a;--warnbg:#3a3015;
+  --t1:#3a2616;--s1:#ffb583;--t2:#163a29;--s2:#80deae;--t3:#222e55;--s3:#9db1ff;
+  --c-a:#ff8abb;--c-b:#80b2ff;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1626;--card:#172036;--ink:#e6ebf8;--mute:#a4b0cb;--line:#2b3757;
+  --brand:#8ea5ff;--brandtone:#222e55;--onacc:#0f1626;
+  --ok:#74d9a4;--okbg:#153a29;--no:#ff8fa5;--nobg:#401b27;--warn:#f3d27a;--warnbg:#3a3015;
+  --t1:#3a2616;--s1:#ffb583;--t2:#163a29;--s2:#80deae;--t3:#222e55;--s3:#9db1ff;
+  --c-a:#ff8abb;--c-b:#80b2ff;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--body)}
+[data-ch="u1"]{--tone:var(--t1);--strong:var(--s1)}
+[data-ch="u2"]{--tone:var(--t2);--strong:var(--s2)}
+[data-ch="u3"]{--tone:var(--t3);--strong:var(--s3)}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 72px}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+h1{font:400 clamp(2rem,6vw,3.4rem)/1.15 var(--display)}
+h2{font:400 1.55rem/1.3 var(--display)}
+h3{font:700 1.05rem/1.4 var(--body)}
+p{margin:.5em 0}
+ul,ol{margin:.4em 0;padding-left:1.3em}
+li{margin:.2em 0}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+[tabindex="-1"]:focus{outline:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:500;cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--strong,var(--brand));border-color:var(--strong,var(--brand));color:var(--onacc)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:36px;padding:0 12px;font-size:.9rem}
+.btn[aria-pressed="true"]{background:var(--brandtone);border-color:var(--brand);color:var(--brand);font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:6px 0;color:var(--brand);font-weight:500;cursor:pointer;min-height:44px}
+.link:hover{text-decoration:underline}
+
+/* 첫 화면 */
+.home{padding-top:6vh;display:flex;flex-direction:column;gap:22px}
+.crumb{margin:0;color:var(--mute);font-weight:500}
+.role{display:inline-flex;gap:8px}
+.role .btn{min-width:110px}
+.pipe{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.pipe li{margin:0;position:relative}
+.pipe li:not(:last-child)::after{content:"→";position:absolute;right:-27px;top:50%;transform:translateY(-50%);font-size:1.6rem;color:var(--mute)}
+.stage{width:100%;min-height:190px;border:2px solid var(--strong);border-radius:20px;background:var(--tone);color:var(--ink);padding:20px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.stage:hover{transform:translateY(-2px)}
+.stage .no{font:400 3.4rem/1 var(--display);color:var(--strong)}
+.stage .nm{font-weight:700;font-size:1.25rem}
+.stage .pg{color:var(--mute);font-size:.9rem}
+@media (max-width:760px){.pipe{grid-template-columns:1fr;gap:30px}.pipe li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-31px;transform:translateX(-50%)}.stage{min-height:130px}}
+
+/* 안쪽 화면 */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--brandtone);color:var(--brand);font-weight:700;font-size:.88rem}
+.chead{margin:10px 0 14px;border-left:8px solid var(--strong);padding:6px 0 6px 16px}
+.chead .num{margin:0;font:400 1.1rem var(--display);color:var(--strong)}
+.goals{margin:8px 0 0;padding:0;list-style:none;color:var(--mute)}
+.goals li{padding-left:1.2em;position:relative;margin:.1em 0}
+.goals li::before{content:"";position:absolute;left:.15em;top:.7em;width:.5em;height:.5em;border-radius:50%;background:var(--strong)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+#srvbar{position:fixed;left:12px;bottom:12px;z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(92vw,520px);padding:8px 36px 8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:.88rem;box-shadow:0 2px 8px rgba(0,0,0,.15)}#srvbar[hidden]{display:none}#srvx{position:absolute;top:2px;right:4px;width:28px;height:28px;min-height:0;border:0;background:transparent;font-size:1.1rem;line-height:1;cursor:pointer;color:inherit}body.srvpad{padding-bottom:110px}#srvbar[data-state=fail],#srvbar[data-state=denied]{border-color:#c0392b}
+.tab.locked{opacity:.55;cursor:not-allowed}.lockmsg{align-self:center}
+.tab{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;font-weight:500}
+.tab[aria-current="page"]{background:var(--strong);border-color:var(--strong);color:var(--onacc);font-weight:700}
+.tab .dot{margin-left:6px;font-size:.8rem;opacity:.85}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 18px;scroll-margin-top:12px}
+.sec>h2{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips .btn{background:var(--tone);border-color:transparent}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:10px 0}
+.ex{background:var(--tone);border-radius:12px;padding:12px 14px}
+.ex b{color:var(--strong)}
+.note{background:var(--warnbg);color:var(--ink);border-left:5px solid var(--warn);border-radius:8px;padding:10px 14px;margin:12px 0}
+.tip{background:var(--brandtone);border-radius:8px;padding:10px 14px;margin:12px 0}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:center;vertical-align:top}
+th{background:var(--tone);font-weight:700}
+td.l,th.l{text-align:left}
+td.na{background:var(--nobg);color:var(--no);font-weight:700}
+td.fl{background:var(--warnbg);font-weight:700}
+.cv{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:10px 0}
+figure{margin:0}
+figcaption{font-size:.88rem;color:var(--mute);margin-top:4px}
+.cloud{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0;padding:0;list-style:none}
+.flow li{margin:0;background:var(--tone);border-radius:10px;padding:8px 12px;flex:1 1 150px}
+.flow li b{display:block;color:var(--strong)}
+
+/* 실습 */
+.lab fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.lab legend{font-weight:700;padding:0 6px}
+.radios{display:flex;flex-wrap:wrap;gap:6px 10px}
+.radios label{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px;background:var(--card)}
+.radios label.on{border-color:var(--strong);background:var(--tone)}
+.radios input{margin-top:5px;accent-color:var(--strong)}
+.rng{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rng input[type=range]{flex:1 1 220px;accent-color:var(--strong);min-height:32px}
+.rng output{font-weight:700;min-width:4.5em;font-variant-numeric:tabular-nums}
+.check{width:100%}
+.check td,.check th{text-align:left}
+.mark{display:inline-block;min-width:3.2em;text-align:center;border-radius:99px;padding:0 10px;font-weight:700;font-size:.85rem}
+.mark.ok{background:var(--okbg);color:var(--ok)}
+.mark.mid{background:var(--warnbg);color:var(--warn)}
+.mark.no{background:var(--nobg);color:var(--no)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0;font-size:.9rem}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.seg{display:inline-flex;gap:4px}
+.bars{display:grid;gap:6px;margin:8px 0}
+.bar{display:grid;grid-template-columns:130px 1fr 64px;gap:8px;align-items:center;font-size:.92rem}
+.bar .tr{height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--strong);border-radius:8px}
+.bar .tr i.g2{background:var(--c-b)}
+.bar .tr i.g3{background:var(--no)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.fbk{margin:10px 0;padding:0;list-style:none;display:grid;gap:6px}
+.fbk li{padding:8px 12px;border-radius:8px;background:var(--tone);margin:0}
+.fbk li.bad{background:var(--nobg)}
+.fbk li.good{background:var(--okbg)}
+.task{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.task .res{margin-top:8px}
+
+/* 확인 문제 */
+.qcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:var(--card);min-width:0}
+.qcard legend{display:flex;gap:8px;align-items:center;padding:0 6px;font-weight:700}
+.qk{font-weight:500;font-size:.85rem;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 8px}
+.qt{font-weight:500;margin:.3em 0 .6em}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.opt.on{border-color:var(--strong);background:var(--tone)}
+.opt input{margin-top:5px;accent-color:var(--strong)}
+.hintrow{margin-top:8px}
+.hintbox{background:var(--brandtone);border-radius:8px;padding:8px 12px;margin:0}
+.submitrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.tile .v{font:400 1.9rem/1.2 var(--display);color:var(--strong);font-variant-numeric:tabular-nums}
+.tile .k{color:var(--mute);font-size:.9rem}
+.rq{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;background:var(--card)}
+.rq.right{border-left:6px solid var(--ok)}
+.rq.wrong{border-left:6px solid var(--no)}
+.rq .hd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.badge{display:inline-block;border-radius:6px;padding:0 8px;font-size:.84rem;font-weight:700;background:var(--line);color:var(--ink)}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.no{background:var(--nobg);color:var(--no)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.exp{margin:.4em 0;padding:8px 12px;border-radius:8px;background:var(--tone)}
+textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);resize:vertical}
+.crit{list-style:none;padding:0;display:grid;gap:6px}
+.crit label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;min-height:36px}
+.crit input{margin-top:6px;accent-color:var(--strong)}
+.code{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:150px}
+
+/* 교사용 */
+.tt th{white-space:nowrap}
+.tt td.l{min-width:120px}
+.sm{font-size:.88rem;color:var(--mute)}
+.q-sum{max-width:36em}
+.pane{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:700;min-height:36px}
+.essayrow{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.essayrow p{margin:.3em 0}
+@media (max-width:560px){.bar{grid-template-columns:90px 1fr 54px}.sec{padding:16px}}
+@media (prefers-reduced-motion:no-preference){.stage{transition:transform .15s}}
+
+.idbar{margin:8px 0;padding:6px 12px;border-radius:10px;background:var(--tone);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mk{display:inline-block;margin:0 6px 4px 0;padding:0 8px;border-radius:99px;font-size:.82rem;background:var(--line);color:var(--mute);white-space:nowrap}
+.mk.on{background:var(--okbg);color:var(--ok);font-weight:700}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0}
+.rescard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.critbox{background:var(--tone);border-radius:10px;padding:10px 14px;margin:8px 0 14px}
+.slotrow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:8px 0}
+.slot{flex:1 1 220px;text-align:left;min-height:64px;border:2px dashed var(--strong);border-radius:12px;background:var(--card);color:var(--ink);padding:8px 12px;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px}
+.slot.over{background:var(--tone)}
+.vchip{border:1px solid var(--strong);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:44px;cursor:grab;font:inherit;font-weight:700}
+.vchip[aria-pressed="true"]{background:var(--strong);color:#fff}
+tr.dropped td,tr.dropped th{text-decoration:line-through;opacity:.6}
+tr.rowsel{outline:3px solid var(--strong);outline-offset:-3px}
+td.new{background:var(--okbg);font-weight:700}
+.readok{display:flex;gap:8px;align-items:flex-start;font-weight:700;min-height:44px}
+.lab input[type=number],.lab select,.lab input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tab.locked{opacity:.5}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.lead{border-left:4px solid var(--strong);background:var(--card);padding:6px 14px;margin:8px 0;border-radius:0 10px 10px 0}.lead p{margin:4px 0}
+.nextbox{position:sticky;top:0;z-index:3;background:var(--tone);border:1px solid var(--strong);border-radius:10px;padding:8px 12px;margin:8px 0}
+.selrow{cursor:pointer}.selrow:hover{background:var(--tone)}tr.chg{background:var(--okbg)}td.cellsel{outline:3px solid var(--strong);outline-offset:-3px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<noscript>이 웹교과서는 JavaScript가 켜진 브라우저에서 열 수 있어요.</noscript>
+<script>
+(()=>{
+'use strict';
+/* =====================================================================
+   Supabase 연결 설정 (제출 결과를 learning_results 테이블에 저장)
+   · SUPABASE_URL : Supabase > Project Settings > API > Project URL 을 넣으세요. (예: https://abcdxyz.supabase.co)
+   · SUPABASE_KEY : Publishable key (공개용 키). 브라우저에 있어도 되는 키예요.
+   Secret key / service_role 키는 절대 이 파일에 넣지 마세요.
+   ===================================================================== */
+const SUPABASE_URL='https://yfxgglttrtckrsewhaia.supabase.co';
+const SUPABASE_KEY='sb_publishable_twe5t2zLZJC28Yn8U3krVQ_LQpUIvn5';
+const RESULT_TABLE='learning_results';
+/* ===================== 공통 도구 ===================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
+const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const qt=(a,p)=>{const i=(a.length-1)*p,l=Math.floor(i);return a[l]+(a[Math.min(l+1,a.length-1)]-a[l])*(i-l)};
+const f1=x=>Number.isFinite(x)?(Math.round(x*10)/10).toFixed(1):'-';
+const f2=x=>Number.isFinite(x)?x.toFixed(2):'-';
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function corr(a,b){const ma=mean(a),mb=mean(b);let sxy=0,sxx=0,syy=0;a.forEach((v,i)=>{sxy+=(v-ma)*(b[i]-mb);sxx+=(v-ma)**2;syy+=(b[i]-mb)**2});return sxy/Math.sqrt(sxx*syy)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
+function shuffle(arr,r){for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+const tbl=(head,rows,cls='')=>`<div class="tw"><table class="${cls}"><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>c===null?'<td class="na">결측</td>':`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* ===================== 그래프 도구 ===================== */
+const col=()=>{const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();return{ink:g('--ink'),mute:g('--mute'),line:g('--line'),card:g('--card'),a:g('--c-a'),b:g('--c-b'),brand:g('--brand'),no:g('--no'),warn:g('--warn'),ok:g('--ok')}};
+function mkCanvas(host,w,h,label){const c=document.createElement('canvas'),d=Math.min(2,window.devicePixelRatio||1);c.width=w*d;c.height=h*d;c.className='cv';c.setAttribute('role','img');c.setAttribute('aria-label',label||'');host.appendChild(c);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.font='13px "Noto Sans KR",sans-serif';return x}
+function axisX(x,C,lo,hi,y,P,W,n=5){x.strokeStyle=C.mute;x.fillStyle=C.mute;x.lineWidth=1;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.textAlign='center';for(let i=0;i<=n;i++){const v=lo+(hi-lo)*i/n,px=P+(W-2*P)*i/n;x.beginPath();x.moveTo(px,y);x.lineTo(px,y+4);x.stroke();x.fillText(f1(v),px,y+18)}x.textAlign='left'}
+function axisY(x,C,lo,hi,yb,yt,P,W,n=5){x.strokeStyle=C.line;x.fillStyle=C.mute;x.lineWidth=1;x.textAlign='right';for(let i=0;i<=n;i++){const v=lo+(hi-lo)*i/n,py=yb-(yb-yt)*i/n;x.beginPath();x.moveTo(P,py);x.lineTo(W-P,py);x.stroke();x.fillText(f1(v),P-6,py+4)}x.textAlign='left'}
+function dot(x,px,py,g,r=4){if(g===0){x.beginPath();x.arc(px,py,r,0,7);x.fill()}else{x.fillRect(px-r,py-r,r*2,r*2)}}
+
+/* 가상 칼로리 데이터(교과서 칼로리 데이터의 구조를 본뜬 가상 120명) */
+const R7=mulberry(7),VARS=['키','몸무게','운동시간','심박수','열량'],GN=['여','남'];
+const DATA=[];for(let i=0;i<120;i++){const g=i%2,d=1+R7()*29;DATA.push({g,'키':(g?185:164)+gauss(R7)*(g?7:6),'몸무게':(g?80:58)+gauss(R7)*(g?9:6),'운동시간':d,'심박수':70+d*1.3+gauss(R7)*4,'열량':d*(g?8:6.5)+gauss(R7)*12})}
+const col_=v=>DATA.map(d=>d[v]);
+
+function drawScatter(host,X,Y,o={}){
+  const C=col(),W=o.w||640,H=o.h||300,P=48,x=mkCanvas(host,W,H,`${X}과 ${Y}의 산점도`);
+  const xs=col_(X),ys=col_(Y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sx=v=>P+(v-x0)/(x1-x0||1)*(W-2*P),sy=v=>H-40-(v-y0)/(y1-y0||1)*(H-70);
+  x.clearRect(0,0,W,H);axisY(x,C,y0,y1,H-40,30,P,W,4);axisX(x,C,x0,x1,H-40,P,W);
+  const cm=o.color||'g',dmax=30;
+  DATA.forEach(d=>{let fill=d.g?C.b:C.a;if(cm==='n')fill=C.mute;if(cm==='d'){const t=(d['운동시간']-1)/(dmax-1);fill=`hsl(${210-t*190},75%,${55-t*10}%)`}x.fillStyle=fill;x.globalAlpha=.75;dot(x,sx(d[X]),sy(d[Y]),cm==='g'?d.g:0);});x.globalAlpha=1;
+  const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;xs.forEach((a,i)=>{sxy+=(a-mx)*(ys[i]-my);sxx+=(a-mx)**2});const b=sxy/sxx,a0=my-b*mx,r=corr(xs,ys);
+  if(o.reg!==false&&X!==Y){x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(sx(x0),sy(a0+b*x0));x.lineTo(sx(x1),sy(a0+b*x1));x.stroke();x.lineWidth=1}
+  x.fillStyle=C.ink;x.fillText(`세로축: ${Y}`,P,16);x.textAlign='right';x.fillText(`가로축: ${X}`,W-P,H-6);x.textAlign='left';
+  return{r,b};
+}
+function boxStats(v,g){const a=DATA.filter(d=>d.g===g).map(d=>d[v]).sort((p,q)=>p-q),q1=qt(a,.25),q2=qt(a,.5),q3=qt(a,.75),iq=q3-q1,wl=Math.min(...a.filter(z=>z>=q1-1.5*iq)),wh=Math.max(...a.filter(z=>z<=q3+1.5*iq));return{a,q1,q2,q3,wl,wh,out:a.filter(z=>z<wl||z>wh)}}
+function drawBox(host,v){
+  const C=col(),W=640,H=240,P=48,x=mkCanvas(host,W,H,`${v}의 성별 박스 플롯`),all=col_(v),lo=Math.min(...all),hi=Math.max(...all),sx=n=>P+(n-lo)/(hi-lo)*(W-2*P);
+  x.clearRect(0,0,W,H);const rows=[];
+  [0,1].forEach(g=>{const s=boxStats(v,g),y=62+g*76,c=g?C.b:C.a;x.strokeStyle=c;x.fillStyle=c;x.lineWidth=1.5;x.beginPath();x.moveTo(sx(s.wl),y);x.lineTo(sx(s.wh),y);x.stroke();x.globalAlpha=.3;x.fillRect(sx(s.q1),y-22,sx(s.q3)-sx(s.q1),44);x.globalAlpha=1;x.strokeRect(sx(s.q1),y-22,sx(s.q3)-sx(s.q1),44);x.lineWidth=4;x.beginPath();x.moveTo(sx(s.q2),y-22);x.lineTo(sx(s.q2),y+22);x.stroke();x.lineWidth=1.5;s.out.forEach(z=>{x.beginPath();x.arc(sx(z),y,4,0,7);x.stroke()});x.fillStyle=C.ink;x.fillText(GN[g],8,y+4);rows.push([GN[g],f1(s.a[0]),f1(s.q1),f1(s.q2),f1(s.q3),f1(s.a[s.a.length-1]),s.out.length])});
+  axisX(x,C,lo,hi,H-34,P,W);x.fillStyle=C.ink;x.textAlign='right';x.fillText(v,W-P,H-6);x.textAlign='left';
+  return rows;
+}
+function drawHist(host,v,n,w=640,h=240){
+  const C=col(),P=40,x=mkCanvas(host,w,h,`${v}의 히스토그램(구간 ${n}개)`),all=col_(v),lo=Math.min(...all),hi=Math.max(...all),bw=(hi-lo)/n,k=Array(n).fill(0);
+  all.forEach(a=>k[Math.min(n-1,Math.floor((a-lo)/bw))]++);const mx=Math.max(...k);x.clearRect(0,0,w,h);
+  axisY(x,C,0,mx,h-34,24,P,w,Math.min(mx,4));
+  k.forEach((c,i)=>{const bwid=(w-2*P)/n,bh=c/mx*(h-58);x.fillStyle=C.brand;x.globalAlpha=.8;x.fillRect(P+i*bwid+1,h-34-bh,Math.max(1,bwid-2),bh)});x.globalAlpha=1;
+  axisX(x,C,lo,hi,h-34,P,w);x.fillStyle=C.ink;x.fillText(`구간 ${n}개`,P,14);
+}
+function drawBars(host,vals,labels,y0,title){
+  const C=col(),W=320,H=240,P=44,x=mkCanvas(host,W,H,title),y1=Math.max(...vals)*1.08;x.clearRect(0,0,W,H);
+  axisY(x,C,y0,y1,H-34,26,P,W,4);
+  vals.forEach((v,i)=>{const bx=P+30+i*110,bh=(v-y0)/(y1-y0)*(H-60);x.fillStyle=i?C.b:C.a;x.fillRect(bx,H-34-bh,80,bh);x.fillStyle=C.ink;x.textAlign='center';x.fillText(labels[i]+' '+f1(v),bx+40,H-34-bh-6);x.fillText(labels[i],bx+40,H-16);x.textAlign='left'});
+  x.fillStyle=C.mute;x.fillText('세로축 시작: '+f1(y0),P,16);
+}
+function wordFreq(t){const f={};t.split(/[^가-힣A-Za-z0-9]+/).filter(s=>s.length>=2).forEach(s=>f[s]=(f[s]||0)+1);return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,30)}
+function cloudHTML(t){const e=wordFreq(t),mx=e.length?e[0][1]:1;return`<div class="cloud" role="img" aria-label="단어 빈도 워드 클라우드: ${esc(e.slice(0,5).map(([k,v])=>k+' '+v+'회').join(', '))} 등">${e.map(([k,v])=>`<span style="font-size:${14+v/mx*30}px;font-weight:${v>1?700:400};color:var(${v/mx>.6?'--strong':'--mute'})" title="${v}회">${esc(k)}</span>`).join('')}</div>`}
+
+/* ===================== 내용 데이터 ===================== */
+const REF={'c-def':'빅데이터란?','c-3v':'빅데이터의 특징(3V)','c-source':'데이터 수집 방법 4가지','c-rep':'좋은 데이터의 기준과 대표성',
+ 'c-pre':'데이터 전처리란?','c-missing':'결측치 처리','c-outlier':'이상치 판단','c-merge':'합치기와 구간화',
+ 'c-viz':'데이터 시각화와 그래프 선택','c-box':'박스 플롯과 히스토그램','c-scatter':'산점도와 상관','c-type':'정형·비정형 데이터와 워드 클라우드','c-read':'그래프 바르게 읽기'};
+const OX=['O','X'];
+
+const CH={
+/* ---------- 2-1 ---------- */
+u1:{no:'2-1',t:'빅데이터 수집',pg:'p.67~69',std:'12정02-03',
+ goals:[{id:'g1',t:'빅데이터의 개념과 특징을 설명할 수 있다.',secs:['c-def','c-3v'],lab:'개념 읽기의 사례 표로 학습하고 확인 문제로 점검해요.'},
+        {id:'g2',t:'다양한 방법으로 데이터를 수집할 수 있다.',secs:['c-source','c-rep'],lab:'표본 조사 실습: 대상·방법·항목·표본 수를 고르고, 예측과 실행 결과를 비교해 어떤 방법이 이용 학생의 의견을 더 잘 담는지 설명해요.'}],
+ secs:['c-def','c-3v','c-source','c-rep'],
+ qs:[
+  {id:'q1',k:'상황 판단',g:'g1',ref:'c-3v',q:'주식 거래소에서 1초에 수만 건씩 쏟아지는 체결 기록은 3V 중 어떤 특징이 가장 두드러질까요?',o:['양(Volume)','속도(Velocity)','다양성(Variety)'],a:1,
+   h:'"얼마나 빠르게 만들어지는가"를 나타내는 특징이에요.',e:'1초에 수만 건씩 계속 생성되므로 데이터가 만들어지는 속도가 가장 두드러져요.',
+   w:{0:'크기(양)와 생성 속도를 혼동했어요. 양은 쌓인 크기, 속도는 만들어지는 빈도예요.',2:'다양성은 데이터 형태·종류가 여러 가지인지를 묻는 특징이에요.'}},
+  {id:'q2',k:'객관식',g:'g1',ref:'c-3v',q:'빅데이터의 3V에 해당하지 않는 것은?',o:['양','속도','다양성','가격'],a:3,
+   h:'3V는 volume, velocity, variety의 머리글자예요.',e:'3V는 양·속도·다양성이에요. 가치와 정확성을 더해 4V·5V라고 부르기도 하지만 가격은 특징이 아니에요.',
+   w:{}},
+  {id:'q3',k:'OX',g:'g2',ref:'c-source',q:'공공 데이터는 개인정보 보호와 국가 안보를 해치지 않는 범위에서 누구나 자유롭게 쓸 수 있도록 개방된 데이터이다.',o:OX,a:0,
+   h:'공공 데이터의 가장 큰 특징을 떠올려 보세요.',e:'공공 데이터의 가장 큰 특징은 개방성이에요. 공공데이터포털, 기상자료개방포털에서 받을 수 있어요.',
+   w:{1:'공공 데이터를 정부 내부에서만 쓰는 자료로 오해했어요.'}},
+  {id:'q4',k:'객관식',g:'g2',ref:'c-source',q:'웹크롤링에 대한 설명으로 알맞은 것은?',o:['설문지를 만들어 학생에게 직접 묻는다.','웹 크롤러(프로그램)가 웹사이트의 특정 정보를 자동으로 수집한다.','공공 기관이 개방한 파일을 내려받는다.','센서로 온도를 측정해 기록한다.'],a:1,
+   h:'"크롤러"는 웹을 돌아다니며 정보를 가져오는 프로그램이에요.',e:'웹크롤링은 웹 크롤러가 웹사이트의 정보를 조직적이고 자동으로 수집하는 방법이에요.',
+   w:{0:'직접 수집(설문)과 혼동했어요.',2:'공공 데이터 내려받기와 혼동했어요.',3:'직접 수집(센서)과 혼동했어요.'}},
+  {id:'q5',k:'상황 판단',g:'g2',ref:'c-rep',q:'SNS 투표로 1,000명의 급식 만족도를 모았더니 평균이 약 2점(5점 만점)이었다. 이 결과를 "급식을 이용하는 전체 학생의 만족도"로 믿기 어려운 가장 큰 이유는?',
+   o:['응답자가 1,000명이라 너무 적기 때문이다.','자발적으로 참여한 사람들이라 불만이 큰 학생이나 급식을 먹지 않는 학생 쪽으로 치우쳤을 수 있기 때문이다.','만족도는 숫자로 분석할 수 없기 때문이다.','SNS에서는 데이터를 수집할 수 없기 때문이다.'],a:1,
+   h:'응답한 사람들과 알고 싶은 집단(급식 이용 학생)이 같은지 살펴보세요.',e:'알고 싶은 집단과 응답자 집단이 달라질 수 있어 대표성이 낮아요. 이런 치우침은 응답 수를 더 늘려도 사라지지 않아요.',
+   w:{0:'"양이 많을수록 좋다"는 생각이에요. 문제는 응답 수가 아니라 누가 응답했는지(선택 방식)예요.',2:'만족도 점수도 평균 등으로 분석할 수 있어요.',3:'SNS도 수집 경로가 될 수 있어요. 다만 대표성을 따져야 해요.'}},
+  {id:'q6',k:'상황 판단',g:'g2',ref:'c-rep',q:'우리 학교 급식 이용 학생의 만족도를 알아보려 한다. 가장 알맞은 수집 계획은?',
+   o:['뉴스 기사를 웹크롤링해 급식 관련 단어를 센다.','급식 이용 학생 명단에서 학년·반별로 무작위로 뽑아 설문한다.','공공데이터포털에서 지역 기상 자료를 내려받는다.','같은 반 친한 친구들에게만 물어본다.'],a:1,
+   h:'문제에 맞는 데이터인지, 알고 싶은 집단을 골고루 닮았는지 두 가지를 확인해 보세요.',e:'학생 본인의 의견이 필요하므로 설문이 알맞고, 이용 학생 명단에서 무작위로 뽑으면 대표성도 높아요.',
+   w:{0:'뉴스 기사는 우리 학교 학생의 의견이 아니에요.',2:'기상 자료는 만족도와 직접 관련이 없어요.',3:'친한 친구는 의견이 비슷해 치우친 표본이 되기 쉬워요.'}}],
+ essay:{g:'g2',ref:'c-rep',prompt:'급식 만족도 조사에서 "응답자가 1,000명이나 되니 믿어도 된다"는 주장에 대해, 대표성의 관점에서 2~3문장으로 의견을 써 보세요.',
+  criteria:['응답 수가 많은 것과 대표성이 높은 것은 다르다고 썼다.','누가·어떻게 응답했는지(자발적 참여 등 선택 방식)를 언급했다.','알고 싶은 집단(급식 이용 학생)과 응답자 집단이 같은지 따져야 한다고 썼다.'],
+  example:'응답 수가 많아도 자발적으로 참여한 학생이 불만이 큰 학생이나 급식을 먹지 않는 학생에게 치우쳤다면 급식을 이용하는 전체 학생을 대표하지 못한다. 믿으려면 이용 학생 명단에서 무작위로 뽑는 등 누가 어떻게 응답했는지 먼저 확인해야 한다.',
+  samples:['응답 수가 많아도 불만 있는 학생만 참여했다면 전체를 대표하지 못한다. 이용 학생을 무작위로 뽑았는지 확인해야 한다.','사람이 많으니까 어느 정도 믿을 수 있지만 SNS라서 조금 걱정된다.','1,000명이면 많아서 믿어도 된다.']},
+ sum:{pts:[['빅데이터는 양·속도·다양성(3V)을 특징으로 한다.','c-3v'],['공공 데이터는 개방성과 신뢰성, 민간 데이터는 전문성과 실생활 활용이 특징이다.','c-source'],['웹크롤링은 프로그램이 웹 정보를 자동 수집하고, 직접 수집은 설문·카메라·센서로 필요한 데이터를 얻는다.','c-source'],['좋은 데이터는 양보다 문제에 맞고(적합성) 알고 싶은 집단을 닮은(대표성) 데이터다. 치우친 선택 방식은 표본이 늘어도 치우침이 남는다.','c-rep']],
+  terms:[['빅데이터','기존 방법으로 처리하기 어려운 막대한 양의 데이터셋 또는 그 처리 기술'],['3V','양(volume)·속도(velocity)·다양성(variety)'],['공공 데이터','공공 기관이 업무 중 만들거나 모아 개방한 데이터'],['민간 데이터','기업·개인이 상업적 목적과 업무 효율을 위해 모은 데이터'],['웹크롤링','웹 크롤러로 웹사이트 정보를 자동 수집하는 작업'],['대표성','표본이 알고 싶은 집단의 특성을 골고루 닮은 정도']],
+  misc:[['데이터는 많을수록 좋다.','알고 싶은 집단을 닮고 문제에 맞는 데이터가 좋아요.'],['빅데이터는 양이 많은 데이터를 뜻한다.','양에 더해 속도·다양성이 함께 특징이에요.']]},
+ notes:['교과서(p.68)의 수집 실습은 캐글에서 칼로리 데이터를 내려받는 한 가지이고, 데이터의 적합성·대표성을 판단하는 활동은 없습니다. 이 웹교과서의 실습은 급식 만족도 사례로 대상·방법·수집 항목을 직접 고르고 결과를 비교하며 그 판단을 연습하도록 보완했습니다.','급식 사례의 점수와 인원은 모두 설명용 가상 값입니다. 실습의 가상 응답은 고정된 난수로 만들어 같은 조건이면 같은 결과가 나오고, [다른 표본으로 다시 뽑기]를 누르면 달라집니다.','캐글 가입·내려받기 같은 외부 사이트 실습은 이 웹교과서에 넣지 않았으니 필요하면 교과서 p.68 활동을 함께 쓰세요.']},
+
+/* ---------- 2-2 ---------- */
+u2:{no:'2-2',t:'빅데이터 전처리',pg:'p.70~75',std:'12정02-03 · 12정02-04',
+ goals:[{id:'g1',t:'데이터 전처리의 개념을 설명할 수 있다.',secs:['c-pre'],lab:'표 편집 작업대: 원본과 편집 결과의 행 수·평균을 나란히 비교하며 전처리의 필요성을 확인해요.'},
+        {id:'g2',t:'수집한 데이터를 전처리 과정에 따라 가공할 수 있다.',secs:['c-missing','c-outlier','c-merge'],lab:'표 편집 작업대: 측정 메모를 읽고 값 수정·행 제외·보존을 정하고, 바꾼 이유를 쓰며 다른 방법과 비교해요. (더 해보기: 합치기·구간 나누기)'}],
+ secs:['c-pre','c-missing','c-outlier','c-merge'],
+ qs:[
+  {id:'q1',k:'객관식',g:'g1',ref:'c-pre',q:'데이터 전처리의 의미로 알맞은 것은?',o:['분석 결과를 그래프로 예쁘게 꾸미는 일','원시 데이터를 분석하기 좋은 형식으로 변환하는 작업','결측치가 있는 데이터를 모두 삭제하는 일','데이터를 더 많이 모으는 일'],a:1,
+   h:'전처리는 분석이나 기계학습을 하기 전에 하는 준비 단계예요.',e:'전처리는 원시 데이터를 원하는 형식으로 변환해 분석·기계학습을 준비하는 작업이에요. 정확도와 신뢰도를 높여 줘요.',
+   w:{0:'시각화 단계와 혼동했어요.',2:'전처리를 삭제 작업으로만 생각했어요. 정정·통합·변환도 포함돼요.',3:'수집 단계와 혼동했어요.'}},
+  {id:'q2',k:'객관식',g:'g1',ref:'c-pre',q:'속성값을 0~1처럼 일정한 범위 안으로 바꾸어 비교하기 쉽게 만드는 전처리 작업은?',o:['데이터 정리','데이터 통합','데이터 정규화'],a:2,
+   h:'"일정한 척도·범위로 변환"이라는 설명을 찾아보세요.',e:'데이터를 분석하기 쉽고 일관성을 유지할 수 있도록 일정한 범위로 변환하는 작업이 정규화예요.',
+   w:{0:'정리는 오류·중복·누락값을 처리하는 작업이에요.',1:'통합은 여러 데이터를 하나로 합치는 작업이에요.'}},
+  {id:'q3',k:'객관식',g:'g2',ref:'c-merge',q:'calories 표와 exercise 표를 User_ID가 같은 행끼리 하나로 합치는 작업은?',o:['데이터 정리','데이터 통합','데이터 정규화'],a:1,
+   h:'서로 관련된 데이터를 하나로 합치는 작업이에요.',e:'유사하거나 동질성을 가진 데이터를 하나의 데이터로 합치는 작업은 데이터 통합이에요.',
+   w:{0:'정리는 오류·중복·누락값 처리예요.',2:'정규화는 값의 범위를 맞추는 작업이에요.'}},
+  {id:'q4',k:'상황 판단',g:'g2',ref:'c-missing',q:'발전량 데이터에서 결측치가 전체의 40%다. 결측 행을 모두 제거하면 어떤 문제가 생길까?',o:['문제없다. 결측은 항상 제거하는 것이 정답이다.','남는 데이터가 크게 줄어 정보 손실이 커지므로 대체 등 다른 방법도 비교해야 한다.','결측치는 0으로 바꾸면 항상 안전하다.','결측치는 그대로 두어도 분석에 영향이 없다.'],a:1,
+   h:'실습에서 빈칸이 있는 행을 제외했을 때 행 수와 평균이 어떻게 달라졌는지 떠올려 보세요.',e:'결측이 적을 때는 제거해도 손실이 작지만 40%면 데이터가 크게 줄어요. 대체 방법과 결과를 비교해 선택해요.',
+   w:{0:'"결측은 항상 제거"라고 생각했어요. 결측 비율에 따라 방법을 골라야 해요.',2:'0은 실제 값처럼 계산되어 결과가 왜곡돼요.',3:'결측치는 분석이나 기계학습에서 문제를 일으킬 수 있어요.'}},
+  {id:'q5',k:'OX',g:'g2',ref:'c-outlier',q:'값이 다른 데이터와 많이 다르면 원인을 확인하지 않고 바로 제거하는 것이 가장 좋다.',o:OX,a:1,
+   h:'실습의 원인 메모를 떠올려 보세요. 지우면 안 되는 값도 있었어요.',e:'이상치는 입력 오류일 수도, 실제로 드물게 나타난 값일 수도 있어요. 원인을 확인한 뒤 정정·제거·보존을 판단해요.',
+   w:{0:'"이상치=오류=삭제"라고 생각했어요. 교과서에서 제거하는 사례도 원인 확인과 기준 설정이 바탕이에요.'}},
+  {id:'q6',k:'상황 판단',g:'g2',ref:'c-missing',q:'발전량 데이터의 빈칸을 모두 0으로 바꿨더니 평균 발전량이 크게 내려갔다. 가장 알맞은 설명은?',o:['0도 실제 값(0kWh)으로 계산에 들어가 평균을 끌어내렸다.','계산기가 평균을 잘못 계산했다.','데이터 수가 늘어서 평균이 내려갔다.','평균은 값을 바꿔도 변하지 않는다.'],a:0,
+   h:'빈칸은 "기록이 없음"이고 0은 "0이라는 값"이에요. 실습에서 빈칸에 0을 넣었을 때 평균이 어떻게 변했는지 떠올려 보세요.',e:'결측을 0으로 바꾸면 실제로는 모르는 값이 0kWh로 계산되어 평균이 내려가고 분석이 왜곡돼요.',
+   w:{1:'계산 오류가 아니라 값이 바뀌어서 생긴 결과예요.',2:'대체해도 행 수는 그대로이고, 값 자체가 평균을 바꿨어요.',3:'평균은 값에 따라 바뀌어요.'}}],
+ essay:{g:'g2',ref:'c-outlier',prompt:'발전량 데이터에서 다른 날보다 5배 이상 큰 값 하나가 발견되었다. 바로 지우면 안 되는 이유를 예를 들어 2~3문장으로 설명해 보세요.',
+  criteria:['이상치가 오류일 수도 실제 값일 수도 있다고 썼다.','원인을 확인하는 예(입력 오류, 센서 문제, 기록적으로 맑은 날 등)를 들었다.','원인에 따라 제거·정정·보존 중 처리 방법이 달라진다고 썼다.'],
+  example:'이상치는 소수점을 빠뜨린 입력 오류일 수도 있지만 기록적으로 맑은 날의 실제 발전량일 수도 있다. 원인을 확인하지 않고 지우면 실제 정보를 잃을 수 있으므로, 오류면 정정하거나 제거하고 실제 값이면 보존해야 한다.',
+  samples:['큰 값이 입력 실수일 수도 있고 맑은 날의 진짜 값일 수도 있다. 원인을 보고 고치거나 지우거나 남겨야 한다.','이상치가 진짜일 수도 있어서 바로 지우면 안 된다.','이상한 값이니까 그냥 지우면 된다.']},
+ sum:{pts:[['전처리는 원시 데이터를 분석 목적에 맞게 변환하는 기초 단계로, 정확도와 신뢰도를 높인다.','c-pre'],['전처리 작업에는 정리(오류·중복·누락 처리), 통합(합치기), 정규화(범위 맞추기)가 있다.','c-pre'],['결측치는 비율과 상황을 보고 제거·대체를 고르고, 0으로 바꾸면 값이 왜곡될 수 있다.','c-missing'],['이상치는 원인을 확인한 뒤 정정·제거·보존을 정한다. 기준을 어떻게 잡느냐에 따라 이상치로 표시되는 값도 달라진다.','c-outlier'],['공통 속성으로 표를 합치고, 연속형 값은 구간으로 나누어 볼 수 있다.','c-merge']],
+  terms:[['데이터 전처리','원시 데이터를 원하는 형식으로 변환하는 작업'],['결측치','일부 데이터가 빠진 빈 값'],['이상치','일반적이지 않은 값(오류일 수도, 실제 값일 수도 있음)'],['데이터 통합','유사하거나 동질성을 가진 데이터를 하나로 합치는 작업'],['정규화','속성값을 일정한 범위로 조정하는 작업'],['구간화','연속형 값을 몇 개의 구간으로 나누는 작업']],
+  misc:[['이상치는 오류이니까 지운다.','원인을 먼저 확인하고 정정·제거·보존을 정해요.'],['빈칸은 0과 같다.','빈칸은 "모름"이고 0은 "0이라는 값"이에요.'],['전처리는 데이터를 지우는 일이다.','정정·통합·변환도 전처리예요.']]},
+ notes:['교과서(p.72~73)는 이상치를 "분석 결과를 왜곡할 수 있으므로 제거"한다고 서술하고, 산점도에서 기준 150을 근거 없이 제시합니다. 이 웹교과서는 원인 메모를 보고 정정·제거·보존을 판단하게 해 이 부분을 보완했습니다. 문항 5번의 정답(X)은 이 보완에 따른 것입니다.','교과서의 Orange3 실습(Impute, Formula, Select Rows, Merge Data, Discretize)은 웹 실습으로 대체했으므로 도구 실습은 교과서 p.71~75와 함께 쓰세요. 합치기·구간화는 실습의 “더 해보기”에서 공통 ID로 표를 잇고 나이 구간 기준을 바꿔 보는 활동으로 다룹니다.','실습 데이터(일별 발전량 12일)는 설명용 가상 자료이며, 빈칸·실제 0·센서 오류가 의심되는 0과 175를 일부러 넣었습니다. 같은 0이라도 메모에 따라 처리가 달라진다는 점을 짚어 주세요.']},
+
+/* ---------- 2-3 ---------- */
+u3:{no:'2-3',t:'빅데이터 시각화',pg:'p.76~81',std:'12정02-04',
+ goals:[{id:'g1',t:'빅데이터 분석 도구를 활용하여 데이터를 시각화할 수 있다.',secs:['c-viz','c-box','c-scatter','c-type'],lab:'그래프 만들기 작업대: 변수를 X·Y 칸에 놓아 산점도를 직접 만들고 점을 골라 값을 읽어요. (더 해보기: 워드 클라우드)'},
+        {id:'g2',t:'시각화한 결과의 의미와 가치를 해석할 수 있다.',secs:['c-scatter','c-read'],lab:'그래프에서 읽은 경향을 점의 값으로 뒷받침하고, 관계가 보여도 원인은 확정할 수 없다는 점을 확인해요.'}],
+ secs:['c-viz','c-box','c-scatter','c-type','c-read'],
+ qs:[
+  {id:'q1',k:'객관식',g:'g1',ref:'c-viz',q:'운동 시간과 열량 소모량 사이의 관계를 알아보기에 가장 알맞은 그래프는?',o:['원그래프','산점도','워드 클라우드','막대그래프'],a:1,
+   h:'점 하나가 데이터 하나이고, 가로·세로가 각각 한 변수를 나타내는 그래프예요.',e:'산점도는 수치형인 두 변수의 관계를 점의 분포로 보여 줘요.',
+   w:{0:'원그래프는 전체에서 차지하는 비율을 보여 줘요.',2:'워드 클라우드는 텍스트의 단어 빈도를 보여 줘요.',3:'막대그래프는 범주별 크기를 비교할 때 알맞아요.'}},
+  {id:'q2',k:'객관식',g:'g1',ref:'c-box',q:'박스 플롯으로 확인하기에 가장 알맞은 것은?',o:['글에서 자주 쓰인 단어','중앙값·사분위수 같은 분포와 이상치','두 변수가 원인과 결과인지 여부','시간에 따른 검색량 변화'],a:1,
+   h:'상자와 수염으로 데이터의 퍼진 모양을 보여 주는 그래프예요.',e:'박스 플롯은 최솟값·중앙값·최댓값 등 통계 분포와 이상치를 한눈에 보여 줘요.',
+   w:{0:'단어 빈도는 워드 클라우드로 봐요.',2:'그래프만으로 인과를 확정할 수는 없어요.',3:'시간에 따른 변화는 선그래프로 봐요.'}},
+  {id:'q3',k:'상황 판단',g:'g2',ref:'c-box',q:'같은 몸무게 데이터를 구간 3개와 30개로 각각 히스토그램으로 그렸더니 분포 모양이 달라 보였다. 알맞은 해석은?',o:['데이터 값이 바뀌었다.','구간을 나누는 방식에 따라 같은 데이터도 다르게 보일 수 있다.','구간이 적을수록 항상 더 정확하다.','구간이 많을수록 항상 더 정확하다.'],a:1,
+   h:'구간 수는 그리는 방법일 뿐 데이터 자체는 그대로예요.',e:'구간 수에 따라 같은 데이터도 뭉개지거나 들쭉날쭉 보여요. 한 가지 모양만 믿지 말고 구간을 바꿔 가며 살펴봐야 해요.',
+   w:{0:'값은 그대로이고 보여 주는 방식만 달라졌어요.',2:'너무 적으면 모양이 뭉개져요.',3:'너무 많으면 들쭉날쭉해 패턴이 안 보여요.'}},
+  {id:'q4',k:'OX',g:'g2',ref:'c-scatter',q:'심박수와 열량 소모량이 함께 늘어나는 산점도를 보았다. 따라서 "심박수가 높아져서 열량 소모가 늘었다"는 원인과 결과를 확정할 수 있다.',o:OX,a:1,
+   h:'실습에서 심박수와 열량 그래프를 그렸다면, 운동 시간이 둘 모두에 영향을 줄 수 있다는 점을 떠올려 보세요.',e:'상관이 있다고 인과가 확정되지는 않아요. 운동 시간 같은 제3의 요인이 둘 모두에 영향을 줄 수 있어요.',
+   w:{0:'상관을 인과로 해석했어요. 함께 변한다는 사실과 원인이라는 주장은 달라요.'}},
+  {id:'q5',k:'상황 판단',g:'g2',ref:'c-read',q:'막대그래프의 세로축이 50에서 시작해 두 막대의 길이 차이가 매우 커 보인다. 알맞은 태도는?',o:['막대 길이만큼 실제 차이가 크다고 믿는다.','세로축 시작값과 실제 값을 확인해 차이가 과장되지 않았는지 살핀다.','색을 바꾸면 해결된다.','막대그래프는 쓰면 안 된다.'],a:1,
+   h:'막대의 길이는 값의 크기를 비교하는 기준이에요. 개념 읽기의 두 그래프를 비교해 보세요.',e:'축이 0에서 시작하지 않으면 작은 차이도 크게 보여요. 그래프를 읽을 때는 축의 시작값과 실제 값을 먼저 확인해요.',
+   w:{0:'축 시작값이 길이 비교를 왜곡할 수 있어요.',2:'색은 축 문제와 관계가 없어요.',3:'막대그래프도 축을 0에서 시작하면 잘 쓸 수 있어요.'}},
+  {id:'q6',k:'객관식',g:'g1',ref:'c-type',q:'텍스트 데이터를 워드 클라우드로 시각화했을 때 글자 크기가 큰 단어가 뜻하는 것은?',o:['글자 수가 많은 단어','텍스트에서 자주 등장한 단어(빈도가 높은 단어)','가장 나중에 쓰인 단어','뜻이 가장 어려운 단어'],a:1,
+   h:'개념 읽기의 워드 클라우드에서 크게 보이는 단어가 몇 번 나왔는지 확인해 보세요.',e:'워드 클라우드는 단어의 빈도에 따라 글자 크기가 달라져요. 텍스트의 주요 키워드를 한눈에 볼 수 있어요.',
+   w:{0:'글자 크기는 단어 길이와 관계가 없어요.'}}],
+ essay:{g:'g2',ref:'c-read',prompt:'운동 시간(가로)과 열량(세로)의 산점도에서 점들이 오른쪽 위로 모여 있고 회귀선도 오른쪽 위로 향한다. "관찰 → 패턴 → 가능한 이유 → 한계"를 모두 넣어 3~4문장으로 해석해 보세요.',
+  criteria:['눈에 보이는 것(점의 위치, 회귀선 방향)을 관찰로 썼다.','운동 시간이 길수록 열량이 많아지는 경향(패턴)을 썼다.','가능한 이유(운동 강도, 몸무게 등)를 하나 이상 썼다.','한계(상관이 인과를 뜻하지 않음, 가상·일부 표본 등)를 썼다.'],
+  example:'점들이 오른쪽 위로 모여 있고 회귀선도 오른쪽 위로 향한다. 운동 시간이 길수록 열량 소모가 많아지는 경향이 있다. 같은 시간이라도 운동 강도나 몸무게에 따라 열량이 다를 수 있다. 다만 상관이 있다고 해서 다른 요인의 영향이 없다고 단정할 수는 없고, 이 자료는 일부 표본이다.',
+  samples:['점이 오른쪽 위로 모여 있다. 운동을 오래 할수록 열량이 늘어나는 경향이다. 운동 강도 때문일 수 있다. 하지만 다른 요인이 있을 수 있어 확정은 어렵다.','운동 시간이 길수록 열량이 많이 소모된다.','그래프를 보니 열량이 높다.']},
+ sum:{pts:[['데이터 시각화는 수치·통계 데이터를 그래픽으로 표현해 분석 결과를 직관적으로 이해하게 한다.','c-viz'],['박스 플롯은 분포와 이상치, 히스토그램은 구간별 분포, 산점도는 두 변수의 관계, 차트는 수치와 비율을 보여 준다.','c-box'],['산점도의 상관은 인과가 아니다. 제3의 요인이나 집단 차이가 숨어 있을 수 있다.','c-scatter'],['텍스트·이미지 같은 비정형 데이터도 워드 클라우드 등으로 시각화할 수 있다.','c-type'],['그래프를 읽을 때는 축 시작값과 구간을 확인하고 관찰→패턴→가능한 이유→한계 순서로 해석한다.','c-read']],
+  terms:[['데이터 시각화','수치·통계 데이터를 그래픽으로 표현해 이해하기 쉽게 만드는 기술'],['박스 플롯','분포(최솟값·사분위수·중앙값·최댓값)와 이상치를 보여 주는 그래프'],['히스토그램','수치형 변수를 구간으로 나눠 분포를 보여 주는 그래프'],['산점도','수치형 두 변수의 관계를 점으로 보여 주는 그래프'],['정형·비정형 데이터','형식이 일정한 데이터 / 이미지·텍스트·소리처럼 형식이 정해지지 않은 데이터'],['상관계수 r','두 변수가 함께 변하는 정도(-1~1)']],
+  misc:[['두 값이 함께 변하면 하나가 원인이다.','공통 원인이나 집단 차이가 있을 수 있어요.'],['히스토그램은 한 가지 모양으로 정해진다.','구간 수에 따라 달라 보여요.'],['그래프에서 큰 차이는 실제로도 큰 차이다.','축 시작값 때문에 과장될 수 있어요.']]},
+ notes:['교과서(p.77~78)의 해설 문장("체온이 높아질수록 열량 소모가 상승")은 상관 해석의 한계를 언급하지 않습니다. 이 웹교과서의 실습 마지막 질문(관계가 보이면 원인도 확정할 수 있을까?)과 문항 4번에서 이를 보완했습니다.','실습 데이터는 교과서 칼로리 데이터의 구조를 본뜬 가상 120명이며 실제 데이터가 아닙니다.','지도·시간·이미지·텍스트 도구 실습(교과서 p.79~81)은 웹교과서에서 개념과 워드 클라우드 예시로만 다룹니다. Orange3 실습은 교과서와 병행하세요.']}
+};
+const CHS=['u1','u2','u3'];
+CHS.forEach(c=>{CH[c].qs.forEach(q=>{q.w=q.w||{}})});
+
+/* ===================== 개념 읽기 ===================== */
+const SAMPLE_TEXT='급식 줄이 길다 급식 맛이 좋다 점심 시간이 짧다 반찬이 다양하다 급식 줄이 너무 길다 점심 시간이 부족하다 반찬이 맛있다 급식 맛이 좋다 급식 줄';
+function conceptU1(){return`
+<section class="sec" id="c-def"><h2>빅데이터란 무엇일까요?</h2>
+<p>디지털 전환이 빨라지면서 우리 주변에서는 규모를 가늠하기 어려울 만큼 많은 데이터가 만들어져요. <b>빅데이터</b>는 기존의 관리 방법이나 분석 체계로는 처리하기 어려운 막대한 양의 데이터셋, 또는 그것을 처리하는 기술을 뜻해요.</p>
+<div class="two"><div class="ex"><b>은행의 고객 관리</b><br>고객의 금융 활동 데이터를 바탕으로 고객에게 맞는 금융 상품을 추천해요.</div><div class="ex"><b>영상 추천 서비스</b><br>시청 기록을 분석해 취향에 맞는 동영상을 추천해요.</div></div>
+<p class="sm">데이터 용량 단위: 테라바이트(TB)는 10<sup>12</sup>byte, 페타바이트(PB)는 10<sup>15</sup>byte예요.</p></section>
+<section class="sec" id="c-3v"><h2>빅데이터의 특징: 3V</h2>
+<div class="three"><div class="ex"><b>양 (Volume)</b><br>데이터 집합의 크기가 TB에서 PB에 이를 만큼 매우 커요.</div><div class="ex"><b>속도 (Velocity)</b><br>센서·인터넷·모바일 기기 등에서 데이터가 빠르게 만들어지고 수집돼요.</div><div class="ex"><b>다양성 (Variety)</b><br>데이터베이스 같은 정형 데이터와 이메일·SNS 게시물 같은 비정형 데이터가 섞여 있어요.</div></div>
+${tbl(['사례','가장 두드러진 특징','이유'],[['수 페타바이트로 쌓인 은행 거래 기록','양','저장된 크기가 매우 커요.'],['도로 센서가 1초마다 보내는 교통 정보','속도','계속 빠르게 생성돼요.'],['글·사진·영상·SNS 게시물이 섞인 자료','다양성','형태와 종류가 여러 가지예요.']])}
+<p class="tip">특징에 <b>가치(value)</b>와 <b>정확성(veracity)</b>을 더해 4V 또는 5V라고도 해요. 데이터가 커도 문제 해결에 쓸모 있고 믿을 수 있어야 해요.</p></section>
+<section class="sec" id="c-source"><h2>데이터를 수집하는 방법 4가지</h2>
+${tbl(['방법','무엇인가요?','특징','예'],[['공공 데이터','공공 기관이 업무 중 만들거나 모은 데이터','개인정보 보호·국가 안보를 해치지 않는 범위에서 누구나 쓰도록 개방(개방성), 법적 근거에 따라 수집되어 신뢰성이 높음','공공데이터포털(data.go.kr), 기상자료개방포털(data.kma.go.kr)'],['민간 데이터','기업·개인이 상업적 목적과 업무 효율을 위해 모은 데이터','공공 데이터보다 전문적이고 실생활에 도움이 되는 자료가 많고, 최근 개방이 늘고 있음','캐글(kaggle.com), 데이콘(dacon.io)'],['웹크롤링','웹 크롤러(프로그램)로 웹사이트의 정보를 조직적·자동으로 수집','특정 정보를 자동으로 모을 수 있고 최신 정보를 얻기 좋음','감염병 알리미 사이트에서 하루 발생 환자 수 같은 최신 정보 수집'],['직접 수집','가공되지 않은 데이터를 직접 모아 작성','필요한 데이터가 없을 때 목적과 조건에 맞게 정확히 얻을 수 있음','설문조사, 카메라로 촬영한 이미지, 센서 측정']],'check')}
+<h3>어떤 방법을 고를까요?</h3>
+<ol class="flow"><li><b>이미 공개된 자료가 있나요?</b>공공·민간 데이터에서 찾아요.</li><li><b>웹에 있지만 파일로 없나요?</b>웹크롤링을 써요.</li><li><b>아직 아무도 모으지 않았나요?</b>직접 수집해요.</li></ol>
+<p class="note">웹크롤링은 사이트의 이용 약관과 저작권을 확인하고, 직접 수집은 개인정보를 꼭 필요한 만큼만 모으세요.</p></section>
+<section class="sec" id="c-rep"><h2>좋은 데이터는 많기만 한 데이터가 아니에요</h2>
+<p>학생회에서 급식 만족도를 알아보려고 해요. 알고 싶은 집단은 <b>급식을 이용하는 학생 전체</b>예요. 두 가지 방법으로 5점 만점 만족도를 모았더니 결과가 달랐어요. (설명을 위한 가상 사례예요.)</p>
+${tbl(['','A. SNS 투표','B. 무작위 설문'],[['어떻게 모았나','하고 싶은 사람이 스스로 참여','급식 이용 학생 명단에서 학년·반별로 무작위로 뽑음'],['응답자 수','1,000명','60명'],['평균 만족도','약 2점','약 3.4점'],['응답자에 누가 있나','불만이 큰 학생, 급식을 먹지 않는 학생도 포함','급식 이용 학생만, 모두 뽑힐 확률이 비슷'],['알고 싶은 집단을 닮았나','닮지 않았을 수 있음(대표성 낮음)','닮음(대표성 높음)']],'check')}
+<p><b>대표성</b>은 표본이 알고 싶은 집단의 특성을 골고루 닮은 정도예요. A는 자발적으로 모인 사람들이라 선택 방식 자체가 치우쳐 있어요. 이런 치우침은 응답자를 1,000명에서 10,000명으로 늘려도 사라지지 않아요. B는 60명이라 오차는 있지만, 결과를 "약 3.4점 근처"로 읽으면 급식 이용 학생 전체의 경향을 비교적 잘 나타내요.</p>
+<p class="tip">수집하기 전에 세 가지를 정하세요. ① 알고 싶은 집단은 누구인가 ② 어떻게 뽑을 것인가 ③ 얼마나 필요한가. 실습에서 표본 수와 뽑는 방법을 바꿔 가며 결과를 직접 비교해 보세요.</p></section>`}
+
+function conceptU2(){
+ const cal=[[101,230],[102,310],[103,150],[104,410]],age=[[101,17],[102,45],[103,63],[104,29]];
+ const merged=cal.map((c,i)=>[c[0],age[i][1],c[1]]);
+ const bins=age.map(a=>[a[0],a[1],a[1]<40?'40세 미만':a[1]<60?'40세 이상 60세 미만':'60세 이상']);
+ return`
+<section class="sec" id="c-pre"><h2>데이터 전처리란?</h2>
+<p><b>데이터 전처리</b>는 원시 데이터를 원하는 형식으로 변환하는 작업이에요. 여러 데이터 처리 작업 중 가장 기초가 되는 단계로, 전처리를 잘하면 분석이나 기계학습의 정확도와 신뢰도가 높아져요.</p>
+<ol class="flow"><li><b>문제 상황 이해하기</b>무엇을 알고 싶은지 정해요.</li><li><b>데이터 수집하기</b>필요한 데이터를 모아요.</li><li><b>데이터 탐색하기</b>빈칸·이상한 값이 있는지 살펴요.</li><li><b>데이터 전처리하기</b>분석에 맞게 가공해요.</li></ol>
+<div class="three"><div class="ex"><b>데이터 정리</b><br>오류·불일치·누락된 데이터를 제거하거나 수정해요. 예: 중복 항목 제거, 맞춤법 오류 수정, 누락된 값 채우기</div><div class="ex"><b>데이터 통합</b><br>유사하거나 동질성을 가진 데이터를 하나로 합쳐요.</div><div class="ex"><b>데이터 정규화</b><br>속성값을 일정한 범위로 바꿔 비교하기 쉽게 해요.</div></div>
+<p><b>정규화 예시</b>: 키 160·170·180cm를 (값−160)÷20으로 바꾸면 0, 0.5, 1이 돼요. 단위가 달라도 같은 범위에서 비교할 수 있어요.</p></section>
+<section class="sec" id="c-missing"><h2>결측치 처리</h2>
+<p><b>결측치</b>는 데이터셋에서 일부 데이터가 누락된 빈 값이에요. 분석이나 기계학습에서 문제를 일으킬 수 있어서 처리해야 해요.</p>
+${tbl(['날짜','1일','2일','3일','4일'],[['습도(%)','62',null,'70','55']])}
+${tbl(['처리 방법','언제 쓰나요?','주의할 점'],[['제거','결측이 적을 때','결측이 많으면 남는 데이터가 크게 줄어 정보를 잃어요.'],['평균·최빈값으로 대체','행 수를 유지하고 싶을 때','모든 빈칸이 같은 값이 되어 실제 변동을 반영하지 못해요. 이상치가 있으면 평균이 왜곡돼요.'],['고정값으로 대체','의미 있는 기준값이 있을 때','0처럼 실제 값으로 읽히는 값은 평균 등을 왜곡해요. 빈칸은 "모름"이고 0은 "0이라는 값"이에요.']],'check')}</section>
+<section class="sec" id="c-outlier"><h2>이상치 판단</h2>
+<p><b>이상치</b>는 일반적이지 않은 값이에요. 이상치를 보고 바로 지우기 전에 <b>왜 그런 값이 생겼는지</b> 먼저 확인해요.</p>
+<div class="two"><div class="ex"><b>오류인 경우</b><br>입력 실수(190을 19.0으로), 센서가 측정하지 못해 0으로 기록된 경우 등. 정정하거나 제거해요.</div><div class="ex"><b>실제 값인 경우</b><br>기록적으로 맑은 날의 발전량처럼 정말 있었던 값. 지우면 정보를 잃으니 보존해요.</div></div>
+<p>이상치는 산점도나 박스 플롯으로 찾을 수 있어요. 박스 플롯은 <b>사분위 범위(IQR)</b>를 기준으로 1사분위수−k×IQR보다 작거나 3사분위수+k×IQR보다 큰 값을 이상치로 표시해요(보통 k=1.5). 기준 k를 바꾸면 이상치로 표시되는 값이 달라져요. 실습에서 확인해 보세요.</p>
+<p class="note">교과서 실습에서는 산점도에서 이상치를 확인하고 조건식으로 제거해요. 이때도 어떤 기준으로 이상치를 정했는지, 원인이 무엇인지 함께 기록해 두는 것이 좋아요.</p></section>
+<section class="sec" id="c-merge"><h2>데이터 합치기와 구간화</h2>
+<p>공통 속성(User_ID)이 있는 두 표는 그 속성을 기준으로 합칠 수 있어요.</p>
+<div class="grid2"><div><b>calories</b>${tbl(['User_ID','열량(kcal)'],cal)}</div><div><b>exercise</b>${tbl(['User_ID','나이'],age)}</div></div>
+<b>합친 결과(User_ID 기준)</b>${tbl(['User_ID','나이','열량(kcal)'],merged)}
+<p>나이처럼 연속된 값은 <b>구간화</b>로 몇 개의 범주로 나누어 볼 수 있어요. 40세 미만, 40세 이상 60세 미만, 60세 이상으로 나누면 다음과 같아요.</p>
+${tbl(['User_ID','나이','구간'],bins)}</section>`}
+
+function conceptU3(){return`
+<section class="sec" id="c-viz"><h2>데이터 시각화란?</h2>
+<p><b>데이터 시각화</b>는 수치나 통계 데이터를 그래픽으로 표현해 분석 결과를 직관적으로 이해하기 쉽게 만드는 기술이에요. 의미를 쉽게 파악하고 숨은 정보도 찾을 수 있어요.</p>
+<div class="grid2"><figure><div id="s-box"></div><figcaption>박스 플롯: 성별 키의 분포와 이상치</figcaption></figure><figure><div id="s-hist"></div><figcaption>히스토그램: 몸무게를 구간으로 나눠 분포를 봄</figcaption></figure><figure><div id="s-sc"></div><figcaption>산점도: 운동시간과 열량의 관계</figcaption></figure><figure><div id="s-bar"></div><figcaption>막대그래프: 성별 평균 열량 비교</figcaption></figure></div>
+<h3>무엇을 보고 싶은지에 따라 고르세요</h3>
+${tbl(['보고 싶은 것','알맞은 그래프'],[['범주별 크기 비교(성별 평균 등)','막대그래프'],['시간에 따른 변화','선그래프'],['전체에서 차지하는 비율','원그래프'],['분포와 이상치','박스 플롯, 히스토그램'],['두 수치형 변수의 관계','산점도'],['텍스트의 단어 빈도','워드 클라우드']])}
+<p class="sm">그래프의 데이터는 교과서 칼로리 데이터의 구조를 본뜬 가상 120명이에요.</p></section>
+<section class="sec" id="c-box"><h2>박스 플롯과 히스토그램</h2>
+<p><b>박스 플롯</b>의 상자는 1사분위수~3사분위수, 상자 안 굵은 선은 중앙값, 수염 밖의 동그라미는 이상치예요. 아래 표는 위 그래프(키)의 값이에요.</p>
+<div id="s-boxtab"></div>
+<p><b>히스토그램</b>은 수치형 변수를 구간으로 나누어 각 구간에 속하는 데이터 수를 보여 줘요. 같은 몸무게 데이터도 <b>구간 수</b>에 따라 모양이 달라 보여요.</p>
+<div class="grid2"><figure><div id="s-h3"></div><figcaption>구간 3개: 모양이 뭉개져요.</figcaption></figure><figure><div id="s-h30"></div><figcaption>구간 30개: 들쭉날쭉해져요.</figcaption></figure></div>
+<p class="tip"><b>표준편차</b>는 데이터가 평균에서 얼마나 퍼져 있는지를 나타내요. 작을수록 평균 가까이 모여 있고 클수록 멀리 퍼져 있어요. 평균을 중심으로 좌우 대칭인 종 모양 분포를 <b>정규분포</b>라고 해요.</p></section>
+<section class="sec" id="c-scatter"><h2>산점도와 상관</h2>
+<p><b>산점도</b>는 점 하나가 데이터 하나이고, 가로와 세로가 각각 한 변수예요. 점들이 오른쪽 위로 모이면 함께 커지는 경향(양의 상관), 오른쪽 아래로 모이면 한쪽이 커질 때 다른 쪽이 작아지는 경향(음의 상관)이 있어요. 점들을 가로지르는 <b>회귀선</b>의 기울기와 <b>상관계수 r</b>(−1~1)로 그 정도를 가늠해요.</p>
+<div class="note"><b>상관은 인과가 아니에요.</b> 심박수와 열량이 함께 커져도 심박수가 열량을 늘린 것은 아닐 수 있어요. 둘 다 "운동 시간"이 길어서 커졌을 수 있어요. 실습 마지막의 원인 확정 질문에서 직접 생각해 보세요.</div></section>
+<section class="sec" id="c-type"><h2>정형 데이터와 비정형 데이터의 시각화</h2>
+<div class="two"><div class="ex"><b>정형 데이터</b><br>일정한 형식을 갖춘 데이터. 수치(321, 17.3), 문자(성별, 이름), 날짜(2025-03-24), 지리 정보(위도 38.19, 경도 128.9)가 있어요. 지리 정보는 지도 위 산점도로 그릴 수 있어요.</div><div class="ex"><b>비정형 데이터</b><br>형식이 정해지지 않은 데이터. 이미지, 텍스트, 소리가 있어요. 이미지는 이미지 뷰어로 보고, 텍스트는 워드 클라우드로 단어 빈도를 시각화해요.</div></div>
+<p><b>워드 클라우드</b>는 텍스트에서 자주 나온 단어일수록 크게 보여 줘요. 주요 키워드와 단어 빈도를 파악하고 불필요한 단어를 걸러내기 쉬워요. 아래는 급식에 대한 짧은 글 예시예요.</p>
+<p class="sm">"${esc(SAMPLE_TEXT)}"</p>${cloudHTML(SAMPLE_TEXT)}</section>
+<section class="sec" id="c-read"><h2>그래프 바르게 읽기</h2>
+<p>같은 데이터도 축을 어떻게 그리느냐에 따라 다르게 보여요. 두 그래프는 같은 값이에요.</p>
+<div class="grid2"><figure><div id="s-ok"></div><figcaption>세로축을 0에서 시작</figcaption></figure><figure><div id="s-bad"></div><figcaption>세로축을 중간에서 시작: 차이가 과장돼 보여요.</figcaption></figure></div>
+<h3>해석은 네 단계로 써요</h3>
+<ol class="flow"><li><b>관찰</b>눈에 보이는 것을 그대로 말해요.</li><li><b>패턴</b>추세나 집단 차이를 찾아요.</li><li><b>가능한 이유</b>왜 그럴지 가설을 세워요.</li><li><b>한계</b>상관≠인과, 표본, 축·구간 설정을 따져요.</li></ol></section>`}
+
+const CONCEPT={u1:conceptU1,u2:conceptU2,u3:conceptU3};
+function afterConcept(ch,root){
+  if(ch!=='u3')return;
+  const hostOf=id=>$('#'+id,root);
+  const rows=drawBox(hostOf('s-box'),'키');
+  hostOf('s-boxtab').innerHTML=tbl(['성별','최솟값','1사분위수','중앙값','3사분위수','최댓값','이상치 수'],rows);
+  drawHist(hostOf('s-hist'),'몸무게',10,320,240);
+  drawScatter(hostOf('s-sc'),'운동시간','열량',{w:320,h:240,reg:true});
+  const gm=[0,1].map(g=>mean(DATA.filter(d=>d.g===g).map(d=>d['열량'])));
+  drawBars(hostOf('s-bar'),gm,['여','남'],0,'성별 평균 열량 막대그래프');
+  drawHist(hostOf('s-h3'),'몸무게',3,320,240);drawHist(hostOf('s-h30'),'몸무게',30,320,240);
+  const g2=[mean(DATA.filter(d=>d.g===0).map(d=>d['몸무게'])),mean(DATA.filter(d=>d.g===1).map(d=>d['몸무게']))];
+  drawBars(hostOf('s-ok'),g2,['여','남'],0,'성별 평균 몸무게(세로축 0 시작)');
+  drawBars(hostOf('s-bad'),g2,['여','남'],Math.min(...g2)*.9,'성별 평균 몸무게(세로축 중간 시작)');
+}
+
+/* ===================== 실습 공통 ===================== */
+const PLAB={users:'급식 이용 학생(1,800명)',all:'우리 학교 전체 학생(3,000명)',cls:'같은 반 친구(30명)'};
+const MLAB={rand:'무작위 추출',vol:'자발적 참여'};
+const defLab=ch=>({
+ u1:{pred:'',pool:'users',method:'rand',items:['score'],n:100,seed:0,stage:'plan',last:null,A:null,B:null,answer:'',sc:{},sub:null},
+ u2:{pred:'',flags:{},fchk:false,acts:{},sel:null,draft:null,A:null,rowPick:'',rowWhy:'',finalPick:'cur',finalWhy:'',sc:{},more:{merged:false,c1:40,c2:60},sub:null},
+ u3:{pred:'',X:'',Y:'',color:'g',reg:true,drawn:null,sel:null,ptS:-1,ptL:-1,interp:'',hint:false,sc:{},wc:{loaded:false,excl:[],why:''},sub:null}}[ch]);
+const labOf=ch=>{const r=rec(ch);if(!r.lab||typeof r.lab!=='object')r.lab=defLab(ch);const d=defLab(ch);Object.keys(d).forEach(k=>{if(!(k in r.lab))r.lab[k]=d[k]});return r.lab};
+const setPath=(o,p,v)=>{const k=p.split('.');let c=o;for(let i=0;i<k.length-1;i++){c=c[k[i]]=c[k[i]]||{}}c[k[k.length-1]]=v};
+const radio=(name,val,text,cur,dis)=>`<label class="${String(cur)===String(val)?'on':''}"><input type="radio" name="${name}" value="${val}" data-fk="${name}-${val}" ${String(cur)===String(val)?'checked':''} ${dis?'disabled':''}><span>${text}</span></label>`;
+const ta=(f,val,ph,rows=3)=>`<textarea data-f="${f}" id="f-${f.replace(/\./g,'-')}" rows="${rows}" placeholder="${esc(ph||'')}" style="min-height:${rows*28+24}px">${esc(val)}</textarea>`;
+function crit(st,key,list,example){const v=(st.sc&&st.sc[key])||[];return`<div class="critbox"><p class="sm"><b>자기 점검 기준</b> 쓴 뒤 스스로 체크해 보세요.</p><ul class="crit">${list.map((c,i)=>`<li><label><input type="checkbox" data-sc="${key}:${i}" ${v[i]?'checked':''}><span>${c}</span></label></li>`).join('')}</ul><details><summary>예시 보기</summary><div class="exp">${example}</div></details></div>`}
+function keepFocus(host,fn){const a=document.activeElement,k=a&&host.contains(a)?(a.id||a.dataset.fk||''):'',y=window.scrollY;fn();window.scrollTo(0,y);if(k){const n=host.querySelector(`[id="${k}"],[data-fk="${k}"]`);if(n)n.focus({preventScroll:true})}}
+const msgBox='<div class="note" id="labmsg" role="status" aria-live="polite" hidden></div>';
+const flash=(host,html)=>{const m=$('#labmsg',host);if(!m)return;m.hidden=!html;m.innerHTML=html||''};
+const missing=(host,list)=>flash(host,'<b>제출하려면 아래를 먼저 채워 주세요.</b><ul>'+list.map(x=>`<li>${x}</li>`).join('')+'</ul>');
+const fmtT=ts=>new Date(ts).toLocaleString('ko-KR');
+const lead=(q,first)=>`<div class="lead"><p><b>해결할 질문</b> ${q}</p><p><b>첫 행동</b> ${first}</p></div>`;
+const nextHTML=t=>`<b>다음에 할 일</b> ${t}`;
+const snapKey=x=>x?[x.pool,x.method,x.n,x.seed,(x.items||[]).join('+')].join('|'):'';
+const CORE={
+ u1:s=>({pred:s.pred||'',A:snapKey(s.A),B:snapKey(s.B),answer:(s.answer||'').trim()}),
+ u2:s=>({pred:s.pred||'',acts:s.acts||{},A:s.A?s.A.text+'|'+s.A.mean:'',rowPick:s.rowPick||'',rowWhy:(s.rowWhy||'').trim(),finalPick:s.finalPick||'',finalWhy:(s.finalWhy||'').trim()}),
+ u3:s=>({pred:s.pred||'',drawn:s.drawn||null,ptS:s.ptS,ptL:s.ptL,interp:(s.interp||'').trim()})};
+const dirtyLab=(ch,st)=>!!(st&&st.sub&&!st.imp)&&st.sub.sig!==JSON.stringify(CORE[ch](st));
+const subState=(ch,st)=>!st.sub?'none':dirtyLab(ch,st)?'dirty':'ok';
+const substText=(ch,st)=>{const s=subState(ch,st);return s==='none'?'제출하면 그때의 조건, 계산 결과, 쓴 글이 제출본으로 저장돼 선생님이 볼 수 있어요.':s==='ok'?`<b class="good">제출 완료</b> (${fmtT(st.sub.ts)}). 고치면 다시 제출해야 선생님께 바뀐 내용이 보여요.`:`<b class="bad">수정 중 · 다시 제출 필요</b> 선생님에게는 이전 제출본(${fmtT(st.sub.ts)})이 보여요.`};
+const submitLabel=(ch,st)=>!st.sub?'실습 제출하기':dirtyLab(ch,st)?'수정한 내용 다시 제출하기':'다시 제출하기';
+const subBlock=(ch,st)=>`<div class="submitrow"><button type="button" class="btn primary" data-l="submit">${submitLabel(ch,st)}</button><span class="sm" id="subst" role="status" aria-live="polite">${substText(ch,st)}</span></div>`+msgBox;
+const copyJ=o=>JSON.parse(JSON.stringify(o===undefined?null:o));
+const SUBF={
+ u1:s=>{const f=x=>x&&{pool:x.pool,method:x.method,n:x.n,seed:x.seed,items:(x.items||[]).slice(),mean:x.mean,nUse:x.nUse==null?null:x.nUse,meanUse:x.meanUse==null?null:x.meanUse};
+   const A=f(s.A),B=f(s.B);return{pred:s.pred,A,B,answer:s.answer,sc:copyJ(s.sc||{}),result:A&&B?{trueMean:TRUE_MEAN,dA:A.mean-TRUE_MEAN,dB:B.mean-TRUE_MEAN,fitA:fit1(A),fitB:fit1(B)}:null}},
+ u2:s=>{const o=u2calc({}),c=u2calc(s.acts),a2=s.finalPick==='A'&&s.A?s.A:null;
+   const changes=Object.keys(s.acts).map(Number).sort((a,b)=>a-b).map(d=>{const r=U2ROWS.find(x=>x.d===d),a=s.acts[d];return{d,t:a.t,from:r?r.v:null,to:a.t==='edit'?a.v:null}});
+   return{pred:s.pred,acts:copyJ(s.acts),A:s.A?{n:s.A.n,nv:s.A.nv,mean:s.A.mean,text:s.A.text}:null,rowPick:s.rowPick,rowWhy:s.rowWhy,finalPick:s.finalPick,finalWhy:s.finalWhy,sc:copyJ(s.sc||{}),
+     result:{orig:{n:o.n,nv:o.nv,mean:o.mean},cur:{n:c.n,nv:c.nv,mean:c.mean},changes}}},
+ u3:s=>{const d=s.drawn,pts=[s.ptS,s.ptL].map(i=>DATA[i]?{i,t:DATA[i]['운동시간'],k:DATA[i]['열량']}:null);
+   return{pred:s.pred,drawn:d?{X:d.X,Y:d.Y}:null,color:s.color,reg:s.reg,ptS:s.ptS,ptL:s.ptL,interp:s.interp,wc:{loaded:!!s.wc.loaded,excl:s.wc.excl.slice(),why:s.wc.why},sc:copyJ(s.sc||{}),
+     result:{r:d?corr(col_(d.X),col_(d.Y)):null,pts}}}};
+function submitNow(ch,st){const sub=SUBF[ch](st);sub.ts=Date.now();sub.sig=JSON.stringify(CORE[ch](st));st.sub=sub;delete st.imp;touch(ch);sendResult(labRow(ch,sub))}
+function bindLab(host,ch,st,draw,x){
+  const rf=()=>{const nb=$('#nextbox',host);if(nb&&x.next)nb.innerHTML=x.next();const ss=$('#subst',host);if(ss)ss.innerHTML=substText(ch,st);const b=$('[data-l=submit]',host);if(b)b.textContent=submitLabel(ch,st)};
+  host.addEventListener('input',e=>{const t=e.target;if(t.dataset.f!==undefined){setPath(st,t.dataset.f,t.value);touch(ch)}else if(x.input)x.input(e,draw);rf()});
+  host.addEventListener('change',e=>{const t=e.target;if(t.dataset.sc!==undefined){const [k,i]=t.dataset.sc.split(':');st.sc=st.sc||{};(st.sc[k]=st.sc[k]||[])[+i]=t.checked?1:0;touch(ch);return}if(x.change)x.change(e,draw);rf()});
+  host.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&x.click){x.click(b.dataset.l,b.dataset.a,b,draw);rf()}});
+}
+
+/* ===================== 2-1 수집: 표본 조사 ===================== */
+const COMM={hi:['반찬이 다양해서 좋아요','맛있고 양이 알맞아요','메뉴가 마음에 들어요','국이 맛있어요'],mid:['보통이에요','줄이 길어요','먹을 만해요','가끔 맛있어요'],lo:['짜고 맛이 없어요','반찬이 적어요','메뉴가 늘 비슷해요','양이 부족해요'],non:['도시락을 먹어요','급식을 먹지 않아요','밖에서 먹어요','점심을 거의 안 먹어요']};
+const POP=(()=>{const r=mulberry(777),rows=[],add=(use,dist)=>dist.forEach(([s,n])=>{for(let i=0;i<n;i++)rows.push({use,score:s})});
+  add(true,[[1,108],[2,288],[3,504],[4,612],[5,288]]);add(false,[[1,480],[2,420],[3,180],[4,90],[5,30]]);shuffle(rows,r);
+  rows.forEach((x,i)=>{x.id='S'+String(i+1).padStart(4,'0');x.grade=1+Math.floor(r()*3);const c=x.use?(x.score>=4?COMM.hi:x.score===3?COMM.mid:COMM.lo):COMM.non;x.comment=c[Math.floor(r()*c.length)]});return rows})();
+const CLS=(()=>{const r=mulberry(31),rows=[];[[2,1],[3,3],[4,14],[5,12]].forEach(([s,n])=>{for(let i=0;i<n;i++)rows.push({use:true,score:s})});shuffle(rows,r);
+  rows.forEach((x,i)=>{x.id='C'+String(i+1).padStart(2,'0');x.grade=1;const c=x.score>=4?COMM.hi:x.score===3?COMM.mid:COMM.lo;x.comment=c[Math.floor(r()*c.length)]});return rows})();
+const POOLS={users:{n:1800,rows:POP.filter(x=>x.use)},all:{n:3000,rows:POP},cls:{n:30,rows:CLS}};
+const TRUE_MEAN=mean(POOLS.users.rows.map(x=>x.score));
+const VW={1:.9,2:.7,3:.3,4:.15,5:.1};
+function drawSample(pool,method,n,seed){const rows=POOLS[pool].rows,r=mulberry(1000+seed*7919+({users:1,all:2,cls:3}[pool])*101);
+  if(method==='rand')return shuffle(rows.slice(),r).slice(0,n);
+  return rows.map(x=>({x,k:Math.pow(r(),1/VW[x.score])})).sort((a,b)=>b.k-a.k).slice(0,n).map(o=>o.x)}
+const ITEMS=[['score','급식 만족도 점수(1~5점)'],['use','급식 이용 여부'],['grade','학년'],['comment','한 줄 의견'],['name','이름'],['phone','연락처']];
+const cell=(x,k)=>k==='score'?x.score:k==='use'?(x.use?'이용':'이용 안 함'):k==='grade'?x.grade+'학년':k==='comment'?x.comment:k==='name'?'학생 '+x.id:'010-****-'+(1000+parseInt(x.id.slice(1),10)%9000);
+function runSnap(st){const s=drawSample(st.pool,st.method,st.n,st.seed),has=k=>st.items.includes(k),users=s.filter(x=>x.use);
+  const o={pool:st.pool,method:st.method,n:s.length,seed:st.seed,items:[...st.items],mean:mean(s.map(x=>x.score)),ts:Date.now()};
+  if(has('use')){o.nUse=users.length;o.meanUse=users.length?mean(users.map(x=>x.score)):null}
+  o.cols=st.items.map(k=>ITEMS.find(i=>i[0]===k)[1]);o.rows=s.slice(0,8).map(x=>st.items.map(k=>cell(x,k)));return o}
+const PRED1={same:'두 방법의 평균이 비슷할 것이다',lower:'자발적 참여 결과가 무작위 추출 결과보다 더 낮을 것이다',higher:'자발적 참여 결과가 무작위 추출 결과보다 더 높을 것이다'};
+function outcome1(A,B){const R=A.method==='rand'?A:B,V=A.method==='vol'?A:B,d=V.mean-R.mean;return{R,V,d,k:Math.abs(d)<.2?'same':d<0?'lower':'higher'}}
+function notes1(s){const L=[],has=k=>s.items.includes(k);
+  if(s.pool==='all'&&!has('use'))L.push(['bad','전교생을 대상으로 했는데 이용 여부를 수집하지 않았어요. 이 응답자들은 모두 급식을 이용하는 학생일까요? 이용하지 않는 학생의 점수도 평균에 섞여 있어요.']);
+  if(s.pool==='all'&&has('use'))L.push(['good',`이용 여부를 함께 수집해서 이용 학생(${s.nUse}명)만의 평균 ${f2(s.meanUse)}점을 따로 볼 수 있어요. 전체 평균 ${f2(s.mean)}점과 비교해 보세요.`]);
+  if(has('name')||has('phone'))L.push(['bad','이름·연락처는 만족도를 알아보는 데 필요하지 않아요. 개인정보는 꼭 필요한 만큼만 수집해요.']);
+  if(s.method==='vol')L.push(['',has('use')?`자발적 참여는 하고 싶은 학생이 먼저 응답해요. 응답자 중 이용 학생은 ${s.nUse}명(${pct(s.nUse,s.n)}%)이에요. 알고 싶은 집단과 같은지 확인해 보세요.`:'자발적 참여는 하고 싶은 학생이 먼저 응답해요. 응답자가 누구인지 알려면 이용 여부 같은 항목이 필요해요.']);
+  if(s.pool==='cls')L.push(['bad','같은 반 친구 30명은 의견이 비슷하기 쉬워서 학교 전체를 대표하기 어려워요.']);
+  if(s.method==='rand'&&s.n<30)L.push(['',`표본이 ${s.n}명으로 작아서 다시 뽑으면 평균이 크게 달라질 수 있어요. "다른 표본으로 다시 뽑기"를 눌러 확인해 보세요.`]);
+  if(s.method==='rand'&&s.pool!=='cls'&&s.n>=30)L.push(['good','무작위로 뽑아 모두 뽑힐 확률이 비슷해서 대상 집단을 골고루 닮은 표본이 되기 쉬워요.']);
+  return L}
+const fit1=s=>s.method==='rand'&&s.pool==='users';
+function fb1(A,B){
+  const row=(k,s)=>{const d=s.mean-TRUE_MEAN,close=Math.abs(d)<=.15;return`<li><b>${k}(${MLAB[s.method]})</b> 평균 ${f2(s.mean)}점은 이용 학생 전체의 실제 평균 ${f2(TRUE_MEAN)}점과 ${f2(Math.abs(d))}점 차이로 <b>${close?'가까워요':'차이가 있어요'}</b>.</li>`};
+  const why=(k,s)=>{const close=Math.abs(s.mean-TRUE_MEAN)<=.15;
+    if(fit1(s))return`<li><b>${k}(${MLAB[s.method]})</b> 조사 대상이 급식 이용 학생이고 무작위로 뽑아서, 이용 학생 누구나 뽑힐 기회가 같아요. 이번 평균이 어긋나더라도 방법 자체는 조사 목적에 맞아요.</li>`;
+    if(s.method==='rand')return`<li><b>${k}(${MLAB[s.method]})</b> 뽑는 방법은 무작위지만 조사 대상이 "${PLAB[s.pool]}"예요. 알고 싶은 집단(급식 이용 학생)과 대상이 달라서 목적에 그대로 맞지는 않아요.</li>`;
+    return`<li><b>${k}(${MLAB[s.method]})</b> 자발적 참여는 응답할지를 학생이 정해서 만족도가 낮거나 높은 학생이 더 많이 응답할 수 있어요. ${close?'이번에는 평균이 가까웠지만 우연일 수 있고, ':''}방법이 조사 목적(이용 학생 전체의 만족도)에 맞다고 보장하지 못해요.</li>`};
+  const vol=[A,B].find(s=>s.method==='vol'),rnd=[A,B].find(s=>s.method==='rand');
+  const volCloser=vol&&rnd&&Math.abs(vol.mean-TRUE_MEAN)<Math.abs(rnd.mean-TRUE_MEAN);
+  return`<h4>① 이번 표본의 평균이 전체 평균과 가까운가 (이번 결과의 사실)</h4><ul class="fbk">${row('A',A)}${row('B',B)}</ul>
+<h4>② 뽑는 방법이 조사 목적에 적합한가 (방법의 성질)</h4><ul class="fbk">${why('A',A)}${why('B',B)}</ul>
+<p class="note"><b>구분하기</b> ①은 표본 한 번의 결과이고, ②는 누가 뽑힐 수 있는지로 판단해요. ①이 좋아도 ②가 보장되지는 않아요.${volCloser?' 이번에는 자발적 참여의 평균이 더 가까웠지만, 그것만으로 그 방법이 더 적절하다고 할 수는 없어요. [다른 표본으로 다시 뽑기]로 한 번 더 확인해 보세요.':''}</p>`}
+function labU1(host){
+  const ch='u1',st=labOf(ch);let fl='';
+  const normN=()=>{if(st.stage==='compare'&&st.A){st.pool=st.A.pool;st.items=[...st.A.items];st.n=st.A.n;return}
+    if(!POOLS[st.pool])st.pool='users';if(!st.items.includes('score'))st.items.unshift('score');
+    const mx=POOLS[st.pool].n,step=mx<=100?1:10;st.n=Math.max(10,Math.min(10+Math.round(((+st.n||100)-10)/step)*step,mx))};
+  const snapHTML=(s,t)=>`<div class="rescard"><h4>${t}</h4><p class="sm">${PLAB[s.pool]} · ${MLAB[s.method]} · 표본 ${s.n}명</p><div class="tiles"><div class="tile"><div class="v">${s.n}명</div><div class="k">실제로 뽑힌 표본 수</div></div><div class="tile"><div class="v">${f2(s.mean)}점</div><div class="k">평균 만족도</div></div>${s.nUse!=null?`<div class="tile"><div class="v">${s.nUse}명</div><div class="k">이용 학생 수${s.meanUse!=null?' · 평균 '+f2(s.meanUse)+'점':''}</div></div>`:''}</div><p class="sm">뽑힌 응답 중 앞의 ${s.rows.length}개</p>${tbl(s.cols,s.rows)}</div>`;
+  const nx=()=>{const d=dirtyLab(ch,st);
+    if(!st.pred)return nextHTML('1. 예측하기에서 두 방법의 평균이 어떨지 하나 고르세요.');
+    if(st.stage!=='compare')return nextHTML(st.last?'결과를 확인하고 [이 결과를 첫 결과(A)로 남기기]를 누르세요.':'조사 대상·방법·항목·표본 수를 고르고 [표본 수집 실행]을 누르세요.');
+    if(!st.B)return nextHTML('표본 수는 그대로 두고 뽑는 방법만 바꿔 [표본 수집 실행]을 누르세요.');
+    if(!(st.answer||'').trim())return nextHTML('A·B 결과를 비교하고 "어떤 방법이 더 적절하고 왜 그렇게 판단했나요?"에 답하세요.');
+    if(!st.sub||d)return nextHTML('[실습 제출하기]를 눌러 제출하세요.'+(st.sub?' (수정 중 · 다시 제출 필요)':''));
+    return nextHTML('제출을 마쳤어요. 확인 문제로 넘어가거나 조건을 바꿔 다시 해 볼 수 있어요.')};
+  const draw=()=>keepFocus(host,()=>{
+    normN();const fixed=st.stage==='compare',mx=POOLS[st.pool].n,step=mx<=100?1:10,A=st.A,B=st.B;
+    const opt=ITEMS.map(([k,l])=>`<label class="${st.items.includes(k)?'on':''}"><input type="checkbox" data-item="${k}" data-fk="item-${k}" ${st.items.includes(k)?'checked':''} ${(k==='score'||fixed)?'disabled':''}><span>${l}${k==='score'?' (필수)':''}</span></label>`).join('');
+    let res='';
+    if(!fixed&&st.last){const stale=(st.last.pool!==st.pool||st.last.method!==st.method||st.last.n!==st.n||st.last.items.join()!==st.items.join())?'<p class="note">조건이 바뀌었어요. 아래 결과는 이전 조건의 결과예요. 다시 실행해 보세요.</p>':'';
+      res=`${stale}${snapHTML(st.last,'실행 결과')}<ul class="fbk">${notes1(st.last).map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul><div class="row"><button type="button" class="btn primary" data-l="keepA">이 결과를 첫 결과(A)로 남기기</button><span class="sm">남기면 표본 수·대상·항목은 고정되고 뽑는 방법만 바꿔 볼 수 있어요.</span></div>`}
+    if(fixed){res=`<div class="cmp"><div>${snapHTML(A,'A. 첫 결과')}</div><div>${B?snapHTML(B,'B. 방법만 바꾼 결과'):'<div class="rescard"><h4>B. 방법만 바꾼 결과</h4><p class="sm">뽑는 방법을 바꿔 [표본 수집 실행]을 누르면 여기에 나와요.</p></div>'}</div></div>`;
+      if(B){const o=outcome1(A,B);res+=`<h3>두 결과 비교</h3>${tbl(['','A','B'],[['뽑는 방법',MLAB[A.method],MLAB[B.method]],['표본 수',A.n+'명',B.n+'명'],['평균 만족도',f2(A.mean),f2(B.mean)],['이용 학생 비율',A.nUse!=null?pct(A.nUse,A.n)+'%':'수집 안 함',B.nUse!=null?pct(B.nUse,B.n)+'%':'수집 안 함']])}<p>급식 이용 학생 전체의 실제 평균(가상)은 <b>${f2(TRUE_MEAN)}점</b>이에요. 무작위 추출 ${f2(o.R.mean)}점, 자발적 참여 ${f2(o.V.mean)}점으로 차이는 ${(o.d>=0?'+':'')+f2(o.d)}점이에요.</p><ul class="fbk">${notes1(B).map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`}}
+    let jud='';
+    if(fixed&&B){
+      jud=`<h3>3. 판단하기</h3>${fb1(A,B)}<label for="f-answer"><b>어떤 방법이 더 적절하고 왜 그렇게 판단했나요?</b></label>${ta('answer',st.answer||'','적절하다고 본 방법과 그 이유를 써 보세요. 평균 숫자와 뽑는 방법의 특징을 함께 쓰면 좋아요.',5)}${crit(st,'answer',['평균이 실제 평균과 가까웠는지(이번 결과)와 방법이 목적에 맞는지(방법의 성질)를 구분해서 썼다.','응답자 구성이나 누가 뽑힐 수 있는지 같은 뽑는 방법의 특징을 근거로 들었다.','조사 목적(급식 이용 학생의 만족도)과 연결해서 판단했다.'],'무작위 추출이 더 적절하다. 이용 학생 누구나 뽑힐 기회가 같아서 이용 학생 전체를 닮은 표본이 되기 쉽다. 이번에 자발적 참여의 평균이 실제 평균에 가까웠더라도 그건 우연일 수 있고, 응답할 학생을 스스로 정하는 방법은 조사 목적에 맞다고 보장하지 못한다.')}`}
+    host.innerHTML=`<div class="sec lab"><h2>급식 이용 학생의 만족도를 알아보자</h2>
+${lead('우리 학교 급식을 이용하는 학생들의 만족도를 알아보려면, 어떤 방법으로 표본을 뽑아야 할까요?','아래 [1. 예측하기]에서 하나를 고르세요.')}<div id="nextbox" class="nextbox" role="status" aria-live="polite">${nx()}</div>
+<h3>원자료 일부 (가상 데이터)</h3><p class="sm">가상의 학교 전체 학생 3,000명 중 급식 이용 학생은 1,800명이에요. 아래는 그중 8명의 응답이에요.</p>${tbl(['번호','학년','이용 여부','만족도(점)','한 줄 의견'],POP.slice(0,8).map(x=>[x.id,x.grade+'학년',x.use?'이용':'이용 안 함',x.score,x.comment]))}
+<h3>1. 예측하기</h3><fieldset ${fixed?'disabled':''}><legend>같은 수의 학생을 "무작위로 뽑을 때"와 "자발적으로 응답한 순서대로 모을 때", 평균 만족도는 어떨까요?</legend><div class="radios">${Object.entries(PRED1).map(([k,v])=>radio('u1pred',k,v,st.pred,fixed)).join('')}</div></fieldset>
+<h3>2. 조사 계획 고르기</h3>
+<fieldset ${fixed?'disabled':''}><legend>조사 대상</legend><div class="radios">${['users','all','cls'].map(k=>radio('u1pool',k,PLAB[k],st.pool,fixed)).join('')}</div></fieldset>
+<fieldset><legend>표본을 뽑는 방법</legend><div class="radios">${['rand','vol'].map(k=>radio('u1method',k,k==='rand'?'무작위 추출(명단에서 무작위로 뽑기)':'자발적 참여(SNS 투표에 먼저 응답한 순서대로)',st.method,fixed&&A&&A.method===k)).join('')}</div></fieldset>
+<fieldset><legend>수집할 항목</legend><div class="radios">${opt}</div></fieldset>
+<fieldset ${fixed?'disabled':''}><legend>표본 수</legend><div class="rng"><input type="range" id="u1n" min="10" max="${mx}" step="${step}" value="${st.n}" aria-label="표본 수"><output id="u1nv" for="u1n">${st.n}명</output></div><p class="sm" id="u1mx">이 조사 대상에서는 최대 ${mx.toLocaleString('ko-KR')}명까지 뽑을 수 있어요.${fixed?' 첫 결과를 남겼기 때문에 표본 수는 '+A.n+'명으로 고정돼요.':''}</p></fieldset>
+<div class="row"><button type="button" class="btn primary" data-l="run">표본 수집 실행</button><button type="button" class="btn" data-l="again">다른 표본으로 다시 뽑기</button><button type="button" class="btn ghost" data-l="reset" id="u1reset">${st.armed?'한 번 더 누르면 처음부터 다시 시작해요':'원자료부터 다시 하기'}</button></div>
+<div id="u1msg" class="note" role="status" aria-live="polite" ${fl?'':'hidden'}>${fl}</div>
+<div aria-live="polite">${res}</div>${jud}<h3>제출하기</h3><p class="sm">예측 → 첫 결과(A) 남기기 → 방법만 바꿔 실행(B) → 판단 쓰기를 마치면 제출해요. 빠진 것이 있으면 알려 줘요.</p>${subBlock(ch,st)}</div>`;fl='';
+  });
+  const run=()=>{normN();if(!st.pred){fl='먼저 "1. 예측하기"에서 결과를 예측해 주세요.';return draw()}
+    if(st.stage==='compare'&&st.A&&st.method===st.A.method){fl='첫 결과와 다른 방법을 골라 주세요. 표본 수·대상·항목은 그대로 두고 뽑는 방법만 바꿔요.';return draw()}
+    st.last=runSnap(st);if(st.stage==='compare')st.B=st.last;touch(ch);draw()};
+  bindLab(host,ch,st,draw,{
+    next:nx,
+    input:(e)=>{const t=e.target;if(t.id==='u1n'){st.n=+t.value;normN();$('#u1nv',host).textContent=st.n+'명';touch(ch)}},
+    change:(e,d)=>{const t=e.target;
+      if(t.name==='u1pred')st.pred=t.value;else if(t.name==='u1pool'){st.pool=t.value;normN()}else if(t.name==='u1method')st.method=t.value;
+      else if(t.dataset.item!==undefined){const k=t.dataset.item;st.items=t.checked?[...new Set([...st.items,k])]:st.items.filter(x=>x!==k)}
+      else if(t.id!=='u1n')return;
+      touch(ch);d()},
+    click:(a,v,b,d)=>{
+      if(a!=='reset')st.armed=false;
+      if(a==='run')run();
+      else if(a==='again'){st.seed++;run()}
+      else if(a==='keepA'){st.A=st.last;st.stage='compare';st.method=st.A.method==='rand'?'vol':'rand';st.last=null;st.B=null;touch(ch);draw()}
+      else if(a==='reset'){if(!st.armed){st.armed=true;draw();return}const keepSub=st.sub;Object.assign(st,defLab(ch));st.sub=keepSub;st.armed=false;touch(ch);draw()}
+      else if(a==='submit'){const m=[];if(!st.pred)m.push('결과 예측');if(!st.B)m.push('첫 결과(A)와 방법만 바꾼 결과(B)');if(!(st.answer||'').trim())m.push('"어떤 방법이 더 적절하고 왜 그렇게 판단했나요?"에 대한 답');
+        if(m.length)return missing(host,m);flash(host,'');submitNow(ch,st);d()}}});
+  normN();draw();
+}
+
+/* ===================== 2-2 전처리: 표 편집 작업대 ===================== */
+const U2ROWS=[{d:1,v:18.4,m:'',k:'ok'},{d:2,v:20.1,m:'',k:'ok'},{d:3,v:null,m:'통신 장애로 측정값이 전송되지 않았어요(측정 실패).',k:'blank'},{d:4,v:17.6,m:'',k:'ok'},{d:5,v:0,m:'점검을 위해 발전소 가동을 멈춘 날이에요. 실제로 발전하지 않았어요.',k:'real0'},{d:6,v:19.8,m:'',k:'ok'},{d:7,v:null,m:'측정 장치를 바꾸는 동안 기록이 빠졌어요.',k:'blank'},{d:8,v:175,m:'센서 단위 설정 오류가 의심돼요. 다른 날의 약 10배이고, 17.5였을 가능성이 있어요.',k:'big'},{d:9,v:21.3,m:'',k:'ok'},{d:10,v:19.2,m:'',k:'ok'},{d:11,v:22.7,m:'구름이 없는 맑은 날이었어요.',k:'high'},{d:12,v:0,m:'센서 연결이 끊긴 뒤 0으로 기록됐어요. 실제 발전 여부는 알 수 없어요.',k:'sus0'}];
+const U2SUS=[3,5,7,8,12],U2REF=mean([18.4,20.1,17.6,0,19.8,17.5,21.3,19.2,22.7]);
+function u2calc(acts){const rows=[];U2ROWS.forEach(r=>{const a=acts[r.d];if(a&&a.t==='drop')return;let v=r.v;if(a&&a.t==='edit'&&Number.isFinite(+a.v))v=+a.v;rows.push({d:r.d,v})});const vals=rows.filter(o=>o.v!==null).map(o=>o.v);return{rows,n:rows.length,nv:vals.length,mean:mean(vals),med:med(vals)}}
+const actText=acts=>Object.keys(acts).map(Number).sort((a,b)=>a-b).map(d=>{const a=acts[d];return a.t==='drop'?`${d}일 제외`:a.t==='edit'?`${d}일 ${a.v}(으)로 수정`:`${d}일 그대로 둠`}).join(', ')||'처리한 행 없음';
+function u2fb(r,a,acts){const t=a?a.t:'none',v=a?+a.v:NaN,orig=u2calc({}),now=u2calc(acts);
+  const m=`지금 평균은 ${f1(now.mean)}kWh예요.`;
+  switch(r.k){
+    case'blank':if(t==='edit'&&v===0)return['bad','이 빈칸은 발전량이 0이라는 뜻일까, 측정값이 없다는 뜻일까? 메모를 보면 측정에 실패한 것이라서 0을 넣으면 평균이 내려가요. '+m];
+      if(t==='edit')return['',`${v}(으)로 채우면 행 수는 지켜지지만 실제로 측정한 값은 아니에요. 어떤 근거로 이 값을 골랐는지 적어 보세요. `+m];
+      if(t==='drop')return['good','측정되지 않은 행을 제외했어요. 평균에는 영향이 없지만 행 수는 줄어요.'];
+      if(t==='keep')return['','빈칸은 평균 계산에서 빠져요. 행 수에는 남지만 값은 없는 상태예요.'];break;
+    case'real0':if(t==='drop')return['bad','메모를 다시 읽어 보세요. 이 0은 점검 때문에 실제로 발전하지 않은 기록이에요. 0은 측정값이 없다는 뜻일까, 실제로 0이라는 뜻일까? 제외하면 평균이 올라가요. '+m];
+      if(t==='edit'&&v!==0)return['bad','실제 발전량이 0인 날을 다른 값으로 바꾸면 사실과 달라져요.'];
+      if(t==='keep'||(t==='edit'&&v===0))return['good','실제로 발전하지 않은 날의 0은 값이라서 보존하는 것이 알맞아요.'];break;
+    case'big':if(t==='keep')return['bad','175는 다른 날의 약 10배예요. 그대로 두면 평균이 '+f1(now.mean)+'kWh로 크게 올라가요. 메모에 적힌 단서를 확인해 보세요.'];
+      if(t==='edit'&&Math.abs(v-17.5)<.05)return['good','메모의 단서(17.5였을 가능성)를 근거로 값을 고쳐 정보를 살렸어요. '+m];
+      if(t==='edit')return['','메모는 17.5였을 가능성을 말해요. 다른 값으로 고친 근거가 있나요? '+m];
+      if(t==='drop')return['good','센서 오류가 의심돼 제외했어요. 올바른 값(17.5)을 추정할 수 있다면 수정해서 정보를 살릴 수도 있어요. '+m];break;
+    case'sus0':if(t==='keep')return['bad','센서 연결이 끊긴 뒤의 0은 실제 발전량이 아닐 수 있어요. 이 0은 발전량이 0이라는 뜻일까, 측정이 안 됐다는 뜻일까? 그대로 두면 평균이 내려가요. '+m];
+      if(t==='drop')return['good','실제 발전 여부를 알 수 없는 값이라 제외했어요. '+m];
+      if(t==='edit')return['','알 수 없는 값을 추측해서 넣으면 사실과 다를 수 있어요. 근거가 있나요?'];break;
+    default:if(t==='drop')return['bad','이 행은 의심할 근거가 없어요'+(r.m?'(메모: '+r.m+')':'')+'. 정상 값을 제외하면 정보를 잃어요.'];
+      if(t==='edit')return['bad','정상으로 보이는 값을 바꿀 근거가 있나요? 메모를 다시 읽어 보세요.'];
+      if(t==='keep')return['good','의심할 근거가 없는 정상 값이라 그대로 두는 것이 알맞아요.']}
+  return['','이 행은 아직 처리하지 않았어요. 메모를 읽고 그대로 둘지, 수정할지, 제외할지 정해 보세요.']}
+const PRED2={down:'원본보다 내려갈 것이다',same:'거의 같을 것이다',up:'원본보다 올라갈 것이다'};
+function labU2(host){
+  const ch='u2',st=labOf(ch);let fl='';
+  const cmpHTML=()=>{const cur=u2calc(st.acts);if(!st.A)return'';return`<h3>처리 A와 현재 처리 비교</h3>${tbl(['','처리 A','현재 처리'],[['처리 내용',st.A.text,actText(st.acts)],['행 수',st.A.n,cur.n],['값이 있는 행',st.A.nv,cur.nv],['평균(kWh)',f1(st.A.mean),f1(cur.mean)],['점검 기준 평균(참고)',f1(U2REF),f1(U2REF)]]).replace(/<td>/g,'<td class="l">')}`};
+  const WHY2={blank:'이 행은 측정 실패로 값이 없는 빈칸이에요. 값이 없는 것(빈칸)과 발전량이 0인 것은 다른 뜻이라는 점을 근거에 써 보세요.',real0:'이 행은 실제로 발전하지 않은 날의 0이에요. 0도 하나의 값이라는 점, 측정 실패인 빈칸과 다르다는 점을 근거에 써 보세요.',sus0:'이 0은 센서 연결이 끊긴 뒤에 기록돼 실제 0인지 측정 실패인지 알 수 없어요. 어느 쪽으로 보았는지 근거를 써 보세요.'};
+  const nx=()=>{const any=Object.keys(st.acts).length||st.A;
+    if(!st.pred)return nextHTML('1. 예측하기에서 정리한 뒤 평균이 어떻게 될지 고르세요.');
+    if(!any&&!st.sel)return nextHTML('표에서 확인하고 싶은 값이나 행을 눌러 측정 메모를 읽으세요.');
+    if(!any)return nextHTML('3. 행 처리하기에서 처리 방법을 고르고 [이 처리 적용]을 누르세요.');
+    if(!st.rowPick)return nextHTML('이유를 쓸 행 하나를 고르세요. 더 처리할 행이 있으면 표에서 계속 고를 수 있어요.');
+    if(!(st.rowWhy||'').trim())return nextHTML('고른 행의 처리 이유를 쓰세요. 빈칸(측정 실패)과 실제 0의 차이를 근거에 넣어 보세요.');
+    if(!(st.finalWhy||'').trim())return nextHTML('최종 처리 방법을 고르고 그 이유를 쓰세요.');
+    if(!st.sub||dirtyLab(ch,st))return nextHTML('[실습 제출하기]를 눌러 제출하세요.'+(st.sub?' (수정 중 · 다시 제출 필요)':''));
+    return nextHTML('제출을 마쳤어요. 다른 처리 방법을 시험하려면 [현재 처리를 A로 남기고 원본으로 되돌리기]를 눌러 보세요.')};
+  const draw=()=>keepFocus(host,()=>{
+    const orig=u2calc({}),cur=u2calc(st.acts),acted=Object.keys(st.acts).map(Number),hasAct=acted.length>0;
+    const lab_=(r,v)=>`${r.d}일 행 선택. ${v}`;
+    const rowBefore=U2ROWS.map(r=>{const a=st.acts[r.d],c_=a&&a.t!=='keep';return`<tr class="selrow ${st.sel===r.d?'rowsel':''} ${c_?'chg':''}" tabindex="0" data-l="sel" data-a="${r.d}" data-fk="rb-${r.d}" aria-label="${lab_(r,'원본 '+(r.v===null?'빈칸':r.v+'kWh'))}"><th scope="row">${r.d}일</th><td class="${r.v===null?'na':''} ${st.sel===r.d?'cellsel':''}">${r.v===null?'빈칸':r.v}</td><td class="l" style="min-width:190px">${r.m||'<span class="sm">-</span>'}</td></tr>`}).join('');
+    const rowAfter=U2ROWS.map(r=>{const a=st.acts[r.d],dropped=a&&a.t==='drop',ed=a&&a.t==='edit',c_=a&&a.t!=='keep';const val=dropped?'제외':ed?a.v:(r.v===null?'빈칸':r.v);
+      return`<tr class="selrow ${st.sel===r.d?'rowsel':''} ${c_?'chg':''} ${dropped?'dropped':''}" tabindex="0" data-l="sel" data-a="${r.d}" data-fk="ra-${r.d}" aria-label="${lab_(r,'처리 후 '+val+(a?', '+(a.t==='drop'?'제외됨':a.t==='edit'?'수정됨':'그대로 둠'):', 처리 전'))}"><th scope="row">${r.d}일</th><td class="${ed?'new':''} ${r.v===null&&!ed&&!dropped?'na':''} ${st.sel===r.d?'cellsel':''}">${val}</td><td>${a?`<span class="mark ${a.t==='keep'?'ok':'mid'}">${a.t==='drop'?'제외됨':a.t==='edit'?'수정됨 ('+(r.v===null?'빈칸':r.v)+' → '+a.v+')':'그대로 둠'}</span>`:'<span class="sm">처리 전</span>'}</td></tr>`}).join('');
+    const chg=acted.sort((a,b)=>a-b).filter(d=>st.acts[d].t!=='keep'),dd=cur.mean-orig.mean;
+    const chLines=chg.map(d=>{const r=U2ROWS.find(x=>x.d===d),a=st.acts[d],one=u2calc({[d]:a}).mean-orig.mean;return`<li><b>${d}일</b> ${r.v===null?'빈칸':r.v+'kWh'} → ${a.t==='drop'?'행 제외':a.v+'kWh로 수정'}${r.v===null&&a.t==='edit'?' (실제로 측정하지 않은 값을 채웠어요)':''} · 이 변경만 적용하면 평균이 ${one>=0?'+':''}${f1(one)}kWh 달라져요</li>`}).join('');
+    const cmpBlock=`<h3>4. 처리 전후 비교</h3>${tbl(['','처리 전(원본)','처리 후'],[['행 수',orig.n,cur.n],['평균 계산에 쓴 유효 기록(값이 있는 행)',orig.nv+'개',cur.nv+'개'],['평균(kWh)',f1(orig.mean),f1(cur.mean)],['중앙값(kWh)',f1(orig.med),f1(cur.med)]])}<p><b>평균 ${f1(orig.mean)} → ${f1(cur.mean)}kWh</b> (${dd>=0?'+':''}${f1(dd)}). 평균 계산에는 유효 기록 ${cur.nv}개를 썼어요. 빈칸은 계산에 들어가지 않고, 0은 값이라서 들어가요.</p>${chg.length?`<p><b>바뀐 값</b></p><ul class="fbk">${chLines}</ul>`:'<p class="sm">아직 바꾼 값이 없어요. 평균은 원본과 같아요.</p>'}`;
+    let panel='<p class="sm">위 표에서 값이나 행을 눌러 메모를 읽고 처리 방법을 고르세요.</p>';
+    if(st.sel){const r=U2ROWS.find(x=>x.d===st.sel),a=st.draft||{t:'keep',v:''},applied=st.acts[r.d],f=u2fb(r,applied,st.acts);
+      panel=`<h4>${r.d}일 행 처리 <span class="sm">(원본 ${r.v===null?'빈칸':r.v+'kWh'})</span></h4><p class="exp"><b>측정 메모</b> ${r.m||'메모 없음'}</p><div class="radios" role="radiogroup" aria-label="처리 방법">${radio('u2act','keep','그대로 두기(보존)',a.t)}${radio('u2act','edit','값 수정',a.t)}${radio('u2act','drop','행 제외',a.t)}</div>
+<div class="row"><label for="u2v">수정할 값(kWh)</label><input type="number" step="0.1" id="u2v" value="${a.v===''||a.v==null?'':a.v}" ${a.t==='edit'?'':'disabled'} style="min-height:44px;width:8em"><button type="button" class="btn small" data-l="qf" data-a="mean" ${a.t==='edit'?'':'disabled'}>다른 행의 평균으로(${f1(othersMean(r.d))})</button><button type="button" class="btn small" data-l="qf" data-a="prev" ${a.t==='edit'?'':'disabled'}>직전 값으로(${f1(prevVal(r.d))})</button></div>
+<div class="row"><button type="button" class="btn primary" data-l="apply">이 처리 적용</button><button type="button" class="btn" data-l="undo1">이 행 되돌리기</button></div>
+${applied?`<div class="fbk"><li class="${f[0]}" style="list-style:none">${f[1]}</li></div>`:'<p class="sm">선택한 처리를 적용하면 이 행에 대한 피드백이 나와요.</p>'}`}
+    const jud=(hasAct||st.A)?`<h3>정리한 결과 판단하기</h3>${(()=>{const dd=cur.mean-orig.mean,k=Math.abs(dd)<1?'same':dd<0?'down':'up';return`<p>처음 예측("${PRED2[st.pred]||'예측 없음'}")과 비교하면 ${st.pred?(k===st.pred?'<b class="good">일치해요.</b>':'<b class="bad">일치하지 않아요.</b>'):'예측을 먼저 골라야 비교할 수 있어요.'} 원본 평균 ${f1(orig.mean)}kWh → 지금 평균 ${f1(cur.mean)}kWh(${(dd>=0?'+':'')+f1(dd)})</p>`})()}
+<div class="row"><button type="button" class="btn" data-l="saveA">현재 처리를 A로 남기고 원본으로 되돌리기</button><button type="button" class="btn ghost" data-l="resetAll">원본으로 되돌리기</button></div>${cmpHTML()}
+<fieldset><legend>처리한 행 하나를 골라 이유 적기</legend><div class="row"><label for="u2rp">행 선택</label><select id="u2rp" data-fk="u2rp"><option value="">선택하세요</option>${[...new Set([...acted,...(st.rowPick?[+st.rowPick]:[])])].sort((a,b)=>a-b).map(d=>{const a=st.acts[d],r0=U2ROWS.find(x=>x.d===d);return`<option value="${d}" ${+st.rowPick===d?'selected':''}>${d}일 (${r0&&r0.v===null?'빈칸':r0?r0.v+'kWh':''} → ${a?(a.t==='drop'?'제외':a.t==='edit'?a.v+'로 수정':'그대로 둠'):'처리 A에서 변경'})</option>`}).join('')}</select></div>${st.rowPick&&WHY2[(U2ROWS.find(x=>x.d===+st.rowPick)||{}).k]?`<p class="tip">${WHY2[U2ROWS.find(x=>x.d===+st.rowPick).k]}</p>`:''}${ta('rowWhy',st.rowWhy,'메모의 어떤 내용을 근거로 어떻게 처리했는지 써 보세요.',3)}${crit(st,'row',['메모의 어떤 내용을 근거로 했는지 썼다.','빈칸(측정 실패로 값이 없음)과 실제 발전량 0의 차이를 근거에 반영했다.','그 처리가 행 수나 평균에 준 영향을 말했다.'],'8일의 175는 메모에서 센서 단위 오류가 의심되고 17.5였을 가능성이 있다고 해서 17.5로 고쳤다. 그대로 두었을 때 31.4였던 평균이 크게 내려갔다.')}</fieldset>
+<fieldset><legend>최종 처리 방법</legend>${st.A?`<div class="radios">${radio('u2fin','A',`처리 A(행 ${st.A.n}개·평균 ${f1(st.A.mean)})`,st.finalPick)}${radio('u2fin','cur',`현재 처리(행 ${cur.n}개·평균 ${f1(cur.mean)})`,st.finalPick)}</div>`:'<p class="sm">현재 처리 결과를 최종 처리로 선택해요. A로 남겨 두고 다른 방법을 시험하면 둘 중에서 고를 수 있어요.</p>'}<label for="f-finalWhy">최종 처리 방법을 선택한 이유</label>${ta('finalWhy',st.finalWhy,'다른 처리와 비교해서 왜 이 처리를 선택했는지 써 보세요.',3)}${crit(st,'fin',['다른 처리(제외·수정·보존)와 비교해 선택한 이유를 말했다.','평균에 미친 영향이나 잃는 정보를 함께 말했다.'],'A는 빈칸을 모두 제외해 행이 줄었고, 현재 처리는 8일 값을 고쳐 행을 더 남겼다. 메모 근거가 있는 값만 고친 현재 처리가 정보를 덜 잃어서 선택했다.')}</fieldset>`:`<p class="sm">행을 처리하면 정리한 결과를 판단하고 제출하는 칸이 나와요.${st.A?' 처리 A는 저장돼 있어요. 다른 방법을 시험해 보세요.':''}</p>${cmpHTML()}`;
+    const more=moreHTML();
+    host.innerHTML=`<div class="sec lab"><h2>표 편집 작업대: 평균 발전량을 계산할 수 있도록 자료를 정리하자</h2>
+${lead('12일치 태양광 발전량의 평균을 구하려면, 표의 빈칸·0·이상한 값을 어떻게 처리해야 할까요?','아래 [1. 예측하기]에서 정리한 뒤 평균이 어떻게 될지 고르세요.')}<div id="nextbox" class="nextbox" role="status" aria-live="polite">${nx()}</div>
+<fieldset><legend>1. 예측하기: 정리한 뒤 평균 발전량은 원본 평균(${f1(orig.mean)}kWh)과 비교해 어떻게 될까요?</legend><div class="radios">${Object.entries(PRED2).map(([k,v])=>radio('u2pred',k,v,st.pred)).join('')}</div></fieldset>
+<h3>2. 표에서 값이나 행 고르기</h3><p class="sm">확인하고 싶은 값이나 행을 직접 눌러 선택하세요(키보드는 Tab으로 이동해 Enter). 바뀐 행은 두 표에서 모두 색과 글자로 표시돼요. (설명용 가상 자료)</p>
+<div class="cmp"><div><h4>처리 전(원본)</h4><div class="tw"><table class="tt"><thead><tr><th>날짜</th><th>발전량(kWh)</th><th>측정 메모</th></tr></thead><tbody>${rowBefore}</tbody></table></div></div>
+<div><h4>처리 후</h4><div class="tw"><table class="tt"><thead><tr><th>날짜</th><th>처리 후(kWh)</th><th>처리 상태</th></tr></thead><tbody>${rowAfter}</tbody></table></div></div></div>
+<h3>3. 행 처리하기</h3><div class="pane" id="u2panel" aria-live="polite">${panel}</div>
+${cmpBlock}
+<div id="u2judge">${jud}</div><h3>제출하기</h3><p class="sm">처리한 행이 있고 이유 두 가지를 쓰면 제출할 수 있어요. 빠진 것이 있으면 알려 줘요.</p>${subBlock(ch,st)}
+<div id="u2flash" class="note" role="status" aria-live="polite" ${fl?'':'hidden'}>${fl}</div></div>${more}`;fl='';
+  });
+  const fchkText=()=>{if(!st.fchk)return'';const f=Object.keys(st.flags).filter(d=>st.flags[d]).map(Number),ok=f.filter(d=>U2SUS.includes(d)).length,bad=f.length-ok,miss=U2SUS.filter(d=>!f.includes(d)).length;return`표시한 ${f.length}행 중 ${ok}행은 확인이 필요한 행이에요.${bad?` ${bad}행은 정상으로 보여요.`:''}${miss?` 아직 표시하지 않은 확인 필요 행이 ${miss}행 있어요. 값이 비었거나 0이거나 주변과 크게 다른 행을 찾아보세요.`:' 확인이 필요한 행을 모두 찾았어요.'}`};
+  const othersMean=d=>{const c=u2calc(st.acts),v=c.rows.filter(x=>x.d!==d&&x.v!==null).map(x=>x.v);return Math.round(mean(v)*10)/10};
+  const prevVal=d=>{const c=u2calc(st.acts);for(let i=d-1;i>=1;i--){const x=c.rows.find(r=>r.d===i&&r.v!==null);if(x)return x.v}return 0};
+  const moreHTML=()=>{const m=st.more,cal=[[101,230],[102,310],[103,150],[104,410],[105,280],[106,360]],age=[[101,17],[102,45],[103,63],[104,29],[105,52],[106,71]];
+    const bins=()=>{const g=[[],[],[]];cal.forEach((c,i)=>{const a=age[i][1];g[a<m.c1?0:a<m.c2?1:2].push(c[1])});return tbl(['나이 구간','인원','평균 열량(kcal)'],g.map((x,i)=>[['~'+m.c1+'세 미만',m.c1+'세 이상 '+m.c2+'세 미만',m.c2+'세 이상'][i],x.length,x.length?f1(mean(x)):'-']))};
+    return`<details class="sec" id="u2more"><summary><b>더 해보기</b> 공통 ID로 표 합치기와 나이 구간 나누기</summary><p>두 표에는 공통 속성 User_ID가 있어요. 같은 ID끼리 이어 붙이면 한 표로 볼 수 있어요.</p><div class="grid2"><div><b>calories</b>${tbl(['User_ID','열량(kcal)'],cal)}</div><div><b>exercise</b>${tbl(['User_ID','나이'],age)}</div></div><div class="row"><button type="button" class="btn primary" data-l="merge">${m.merged?'합치기 취소':'User_ID 기준으로 합치기'}</button></div>${m.merged?`${tbl(['User_ID','나이','열량(kcal)'],cal.map((c,i)=>[c[0],age[i][1],c[1]]))}<h4>나이 구간 나누기</h4><div class="rng"><label for="u2c1">기준 1</label><input type="range" id="u2c1" min="20" max="50" value="${m.c1}"><output>${m.c1}세</output><label for="u2c2">기준 2</label><input type="range" id="u2c2" min="45" max="70" value="${m.c2}"><output>${m.c2}세</output></div><div id="u2bn">${bins()}</div><p class="sm">구간 기준을 바꾸면 구간별 인원과 평균 열량이 달라져요. 기준에 따라 해석이 달라질 수 있어요.</p>`:''}</details>`};
+  host.addEventListener('keydown',e=>{const tr=e.target.closest&&e.target.closest('tr[data-l=sel]');if(tr&&e.target===tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tr.click()}});
+  bindLab(host,ch,st,draw,{
+    next:nx,
+    input:(e)=>{const t=e.target;if(t.id==='u2v'){st.draft=st.draft||{t:'edit',v:''};st.draft.v=t.value===''?'':+t.value}
+      else if(t.id==='u2c1'||t.id==='u2c2'){const m=st.more;if(t.id==='u2c1')m.c1=+t.value;else m.c2=+t.value;touch(ch);const d=$('#u2more',host),open=d.open;draw();$('#u2more',host).open=open}},
+    change:(e,d)=>{const t=e.target;
+      if(t.name==='u2pred'){st.pred=t.value;touch(ch);d()}
+      else if(t.name==='u2act'){st.draft=st.draft||{t:'keep',v:''};st.draft.t=t.value;if(t.value==='edit'&&st.draft.v==='')st.draft.v='';d()}
+      else if(t.id==='u2rp'){st.rowPick=t.value;touch(ch);d()}
+      else if(t.name==='u2fin'){st.finalPick=t.value;touch(ch);d()}},
+    click:(a,v,b,d)=>{
+      if(a==='sel'){st.sel=+v;st.draft=st.acts[v]?{...st.acts[v]}:{t:'keep',v:''};d();const pn=$('#u2panel',host);if(pn&&pn.scrollIntoView)pn.scrollIntoView({block:'nearest'})}
+      else if(a==='qf'){st.draft=st.draft||{t:'edit',v:''};st.draft.t='edit';st.draft.v=v==='mean'?othersMean(st.sel):prevVal(st.sel);d()}
+      else if(a==='apply'){if(!st.sel)return;const dr=st.draft||{t:'keep',v:''};if(dr.t==='edit'&&!Number.isFinite(+dr.v)||dr.t==='edit'&&dr.v===''){fl='수정할 값을 숫자로 입력해 주세요.';return d()}
+        st.acts[st.sel]=dr.t==='edit'?{t:'edit',v:+dr.v}:{t:dr.t};touch(ch);d()}
+      else if(a==='undo1'){if(st.sel){delete st.acts[st.sel];st.draft={t:'keep',v:''};touch(ch);d()}}
+      else if(a==='saveA'){const c=u2calc(st.acts);if(!Object.keys(st.acts).length){fl='먼저 행을 처리한 뒤 A로 남겨 주세요.';return d()}st.A={n:c.n,nv:c.nv,mean:c.mean,text:actText(st.acts),acts:JSON.parse(JSON.stringify(st.acts)),ts:Date.now()};st.acts={};st.sel=null;st.draft=null;st.finalPick='cur';touch(ch);d()}
+      else if(a==='resetAll'){st.acts={};st.sel=null;st.draft=null;touch(ch);d()}
+      else if(a==='merge'){st.more.merged=!st.more.merged;touch(ch);d();$('#u2more',host).open=true}
+      else if(a==='submit'){const m=[],cur=u2calc(st.acts),changedNow=Object.keys(st.acts).filter(k=>st.acts[k].t!=='keep');
+        if(!st.pred)m.push('예측');if(!Object.keys(st.acts).length&&!st.A)m.push('표에서 값이나 행을 처리한 기록');if(!st.rowPick)m.push('이유를 적을 행 선택');if(!(st.rowWhy||'').trim())m.push('선택한 행의 처리 이유');if(!(st.finalWhy||'').trim())m.push('최종 처리 방법을 선택한 이유');
+        if(m.length)return missing(host,m);flash(host,'');submitNow(ch,st);d()}}});
+  draw();
+}
+
+/* ===================== 2-3 시각화: 그래프 만들기 작업대 ===================== */
+const U3V=[['키','키','cm'],['몸무게','몸무게','kg'],['운동시간','운동 시간','분'],['심박수','심박수','회/분'],['열량','소모 열량','kcal']];
+const vname=v=>(U3V.find(a=>a[0]===v)||[0,v])[1],vunit=v=>(U3V.find(a=>a[0]===v)||[0,0,''])[2],vlab=v=>`${vname(v)}(${vunit(v)})`;
+const isQPair=(X,Y)=>(X==='운동시간'&&Y==='열량')||(X==='열량'&&Y==='운동시간');
+const PRED3={up:'운동 시간이 길수록 소모 열량도 커질 것이다',down:'운동 시간이 길수록 소모 열량은 작아질 것이다',none:'뚜렷한 관계가 없을 것이다'};
+function drawScatter2(host,X,Y,o){
+  const C=col(),W=640,H=340,P=66,x=mkCanvas(host,W,H,`${vlab(X)}과 ${vlab(Y)}의 산점도`),xs=col_(X),ys=col_(Y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const sx=v=>P+(v-x0)/(x1-x0||1)*(W-2*P),sy=v=>H-56-(v-y0)/(y1-y0||1)*(H-86);
+  x.clearRect(0,0,W,H);axisY(x,C,y0,y1,H-56,30,P,W,4);axisX(x,C,x0,x1,H-56,P,W);
+  x.fillStyle=C.ink;x.textAlign='center';x.fillText(vlab(X),W/2,H-8);x.save();x.translate(14,H/2);x.rotate(-Math.PI/2);x.fillText(vlab(Y),0,0);x.restore();x.textAlign='left';
+  const pts=[];DATA.forEach((d,i)=>{const px=sx(d[X]),py=sy(d[Y]);pts.push({i,px,py});x.fillStyle=o.color==='n'?C.mute:d.g?C.b:C.a;x.globalAlpha=.75;dot(x,px,py,o.color==='n'?0:d.g)});x.globalAlpha=1;
+  const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;xs.forEach((a,i)=>{sxy+=(a-mx)*(ys[i]-my);sxx+=(a-mx)**2});const b=sxy/sxx,a0=my-b*mx,r=corr(xs,ys);
+  if(o.reg){x.strokeStyle=C.ink;x.lineWidth=2;x.beginPath();x.moveTo(sx(x0),sy(a0+b*x0));x.lineTo(sx(x1),sy(a0+b*x1));x.stroke();x.lineWidth=1}
+  (o.ev||[]).forEach(([i,tag])=>{const p=pts[i];if(!p)return;x.strokeStyle=C.warn;x.lineWidth=3;x.beginPath();x.arc(p.px,p.py,9,0,7);x.stroke();x.fillStyle=C.ink;x.font='bold 12px sans-serif';x.fillText(tag,Math.min(p.px+12,W-60),p.py-10)});x.lineWidth=1;
+  if(o.sel!=null&&pts[o.sel]){const p=pts[o.sel];x.strokeStyle=C.ink;x.lineWidth=3;x.beginPath();x.arc(p.px,p.py,11,0,7);x.stroke();x.lineWidth=1}
+  return{pts,r,b,canvas:x.canvas,W,H};
+}
+const WCS=['오늘 급식 정말 맛 좋다','점심 시간 너무 짧다 정말','급식 줄 너무 길다','반찬 종류 정말 다양하다','국 너무 짜다 오늘','급식 맛 진짜 좋다 오늘','점심 시간 짧다 급식 줄 길다','반찬 양 너무 적다','채소 반찬 더 필요하다 정말','급식 맛 그냥 보통이다','오늘 반찬 진짜 맛있다','줄 길다 너무 오래 기다리다','국 맛 좋다 정말','점심 시간 부족하다 너무','급식 반찬 다양하다 좋다','오늘 급식 그냥 먹다','디저트 나오다 좋다 진짜','급식 줄 너무 길다 진짜','반찬 맛 정말 좋다','점심 시간 오늘 너무 짧다'];
+const WCSTOP=['너무','정말','진짜','오늘','그냥','더'];
+const wcFreq=ex=>{const f={};WCS.join(' ').split(/\s+/).forEach(w=>{if(w.length>=2&&!ex.includes(w))f[w]=(f[w]||0)+1});const arr=Object.entries(f).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'));let rk=0,prev=-1,i=0;return arr.map(([w,c])=>{i++;if(c!==prev){rk=i;prev=c}return{w,c,rk}})};
+function labU3(host){
+  const ch='u3',st=labOf(ch);let pick=null,cv=null,fl='';
+  const medT=med(DATA.map(d=>d['운동시간']));
+  const nx=()=>{
+    if(!st.pred)return nextHTML('1. 예측하기에서 운동 시간과 소모 열량의 관계를 예측해 고르세요.');
+    if(!st.X||!st.Y)return nextHTML('2. 표의 변수 이름을 가로축·세로축 칸에 놓으세요(끌어 놓거나, 이름을 누른 뒤 칸을 누르세요).');
+    if(st.X===st.Y)return nextHTML('가로축과 세로축에 서로 다른 변수를 놓으세요.');
+    if(!st.drawn||st.drawn.X!==st.X||st.drawn.Y!==st.Y)return nextHTML('[그래프 그리기]를 눌러 산점도를 만드세요.');
+    if(!isQPair(st.drawn.X,st.drawn.Y))return nextHTML('질문은 운동 시간과 소모 열량의 관계예요. 두 변수로 다시 그려 보세요.');
+    if(st.ptS<0)return nextHTML('3. 그래프에서 운동 시간이 짧은 점 하나를 눌러 [짧은 기록으로 고르기]를 누르세요.');
+    if(st.ptL<0)return nextHTML('이번에는 운동 시간이 긴 점 하나를 눌러 [긴 기록으로 고르기]를 누르세요.');
+    if(!(st.interp||'').trim())return nextHTML('4. 두 점의 비교와 산점도 전체 경향을 바탕으로 한두 문장으로 해석하세요.');
+    if(!st.sub||dirtyLab(ch,st))return nextHTML('[실습 제출하기]를 눌러 제출하세요.'+(st.sub?' (수정 중 · 다시 제출 필요)':''));
+    return nextHTML('제출을 마쳤어요. 확인 문제로 넘어가거나 더 해보기(워드 클라우드)를 해 볼 수 있어요.')};
+  const selText=()=>{if(!st.drawn||st.sel==null)return'<p class="sm">그래프의 점을 누르거나 [이전 점]·[다음 점]으로 기록을 골라 보세요.</p>';const d=DATA[st.sel],{X,Y}=st.drawn,q=isQPair(X,Y);
+    return`<p><b>기록 #${st.sel+1}</b> (${GN[d.g]}) · ${vname(X)} <b>${f1(d[X])}${vunit(X)}</b> · ${vname(Y)} <b>${f1(d[Y])}${vunit(Y)}</b></p>${q?`<div class="row"><button type="button" class="btn small" data-l="setS">짧은 기록으로 고르기</button><button type="button" class="btn small" data-l="setL">긴 기록으로 고르기</button><span class="sm">운동 시간 ${f1(medT)}분보다 짧은 쪽/긴 쪽에서 하나씩 골라요.</span></div>`:'<p class="sm">운동 시간과 소모 열량 그래프에서 비교할 두 점을 고를 수 있어요.</p>'}`};
+  const cmpText=()=>{if(!st.drawn||!isQPair(st.drawn.X,st.drawn.Y)||!cv)return'';const S_=DATA[st.ptS],L_=DATA[st.ptL];
+    if(!S_||!L_)return`<p class="sm">짧은 기록 ${S_?'✓':'(아직)'} · 긴 기록 ${L_?'✓':'(아직)'} — 두 점을 모두 고르면 값을 비교해 줘요.</p>`;
+    const dt=L_['운동시간']-S_['운동시간'],dk=L_['열량']-S_['열량'],r=cv.r,k=r>.3?1:r<-.3?-1:0,same=k!==0&&((dk>0)===(k>0));
+    return`<h4>고른 두 점 비교</h4>${tbl(['','짧은 기록 #'+(st.ptS+1),'긴 기록 #'+(st.ptL+1),'차이(긴 − 짧은)'],[['운동 시간(분)',f1(S_['운동시간']),f1(L_['운동시간']),(dt>=0?'+':'')+f1(dt)],['소모 열량(kcal)',f1(S_['열량']),f1(L_['열량']),(dk>=0?'+':'')+f1(dk)]])}<ul class="fbk"><li>운동 시간이 ${f1(Math.abs(dt))}분 더 긴 기록의 소모 열량이 ${f1(Math.abs(dk))}kcal ${dk>=0?'더 많아요':'더 적어요'}.</li><li class="${k===0?'':same?'good':'bad'}">산점도 전체의 경향(r = ${f2(r)})과 ${k===0?'비교하면, 전체에서는 뚜렷한 관계가 약해요.':same?'같은 방향이에요.':'반대 방향이에요. 점 두 개만 보면 전체와 다른 결론이 나올 수도 있다는 뜻이에요.'}</li><li><b>두 점만으로는 전체 경향이나 원인을 확정할 수 없어요.</b> 전체 점들의 모양과 회귀선을 함께 봐야 하고, 관계가 보여도 운동 시간이 열량을 늘린 '원인'이라고 단정할 수는 없어요(운동 강도, 몸무게 같은 다른 요인이 있을 수 있어요).</li></ul>`};
+  const statText=()=>{if(!st.drawn||!cv)return'<p class="sm">변수를 배치하고 [그래프 그리기]를 누르면 그래프가 생겨요.</p>';const {X,Y}=st.drawn,r=cv.r,L=[];
+    L.push(['',`상관계수 r = <b>${f2(r)}</b> (${Math.abs(r)>.7?'강한':Math.abs(r)>.3?'보통의':'약한'} ${r>=0?'양':'음'}의 상관), 회귀선 기울기 ${f2(cv.b)}`]);
+    if(!isQPair(X,Y))L.push(['bad','이 질문은 운동 시간과 소모 열량의 관계예요. 질문과 관련 있는 변수인가요? 운동 시간과 소모 열량을 배치해 다시 그려 보세요.']);
+    else{if(X==='열량')L.push(['','원인이라고 생각하는 변수(운동 시간)를 가로축에, 결과로 생각하는 변수(소모 열량)를 세로축에 놓는 것이 일반적이에요. 축을 바꿔도 점의 관계는 같지만 읽는 방식이 달라져요.']);
+      const k=r>.3?'up':r<-.3?'down':'none';if(st.pred)L.push([k===st.pred?'good':'bad',`예측("${PRED3[st.pred]}")과 그래프를 비교해 보세요. 그래프에서 읽은 경향은 ${k==='up'?'함께 커지는 쪽':k==='down'?'반대로 변하는 쪽':'뚜렷한 관계가 없는 쪽'}이에요.`])}
+    if(X==='심박수'||Y==='심박수')L.push(['','심박수와 열량이 함께 변해도 운동 시간이 둘 모두에 영향을 줄 수 있어요. 운동 시간 그래프도 그려 보세요.']);
+    return`<ul class="fbk">${L.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul>`};
+  const drawChart=()=>{const c=$('#u3cv',host);c.innerHTML='';cv=null;if(!st.drawn)return;const q=isQPair(st.drawn.X,st.drawn.Y);cv=drawScatter2(c,st.drawn.X,st.drawn.Y,{color:st.color,reg:st.reg,sel:st.sel,ev:q?[[st.ptS,'짧음'],[st.ptL,'긺']].filter(a=>a[0]>=0):[]});
+    cv.canvas.addEventListener('click',e=>{const r=cv.canvas.getBoundingClientRect(),px=(e.clientX-r.left)*cv.W/r.width,py=(e.clientY-r.top)*cv.H/r.height;let best=null,bd=1e9;cv.pts.forEach(p=>{const d=(p.px-px)**2+(p.py-py)**2;if(d<bd){bd=d;best=p}});if(best&&bd<=14*14){st.sel=best.i;touch(ch);drawChart();upd()}})};
+  const upd=()=>{$('#u3sel',host).innerHTML=selText();$('#u3cmp',host).innerHTML=cmpText();$('#u3stat',host).innerHTML=statText()};
+  const wcHTML=()=>{const w=st.wc;if(!w.loaded)return'<button type="button" class="btn primary" data-l="wcload">가상의 급식 의견 불러오기</button>';
+    const ex=w.excl,top=wcFreq([]),b=wcFreq([]),a=wcFreq(ex),maxc=b[0].c,cloud=(arr)=>`<div class="cloud" role="img" aria-label="워드 클라우드: ${esc(arr.slice(0,6).map(x=>x.w+' '+x.c+'회').join(', '))}">${arr.map(x=>`<span style="font-size:${14+x.c/maxc*30}px;font-weight:${x.c>2?700:400};color:var(${x.c/maxc>.6?'--strong':'--mute'})">${esc(x.w)}</span>`).join('')}</div>`;
+    const rows=b.slice(0,12).map(x=>{const y=a.find(z=>z.w===x.w);return[esc(x.w),x.c,x.rk+'위',y?y.c:'-',y?y.rk+'위':'제외',y?(x.rk===y.rk?'-':x.rk>y.rk?'▲ '+(x.rk-y.rk):'▼ '+(y.rk-x.rk)):'-']});
+    const warn=ex.filter(e=>!WCSTOP.includes(e));
+    return`<details class="pane"><summary>불러온 의견 문장 ${WCS.length}개 보기</summary><ul>${WCS.map(s=>`<li>${s}</li>`).join('')}</ul><p class="sm">형태소 분석은 생략하고 띄어쓰기 단위로 단어를 세요.</p></details>
+<p><b>분석에서 제외할 단어를 골라 보세요.</b> (눌러서 선택·해제)</p><div class="radios">${b.slice(0,16).map(x=>`<label class="${ex.includes(x.w)?'on':''}"><input type="checkbox" data-wc="${esc(x.w)}" data-fk="wc-${esc(x.w)}" ${ex.includes(x.w)?'checked':''}><span>${esc(x.w)} (${x.c})</span></label>`).join('')}</div>
+<div class="cmp"><div><h4>처리 전</h4>${cloud(b)}</div><div><h4>처리 후(${ex.length}개 제외)</h4>${cloud(a)}</div></div>
+<h4>단어 빈도표</h4>${tbl(['단어','처리 전 횟수','처리 전 순위','처리 후 횟수','처리 후 순위','순위 변화'],rows)}
+${warn.length?`<p class="note">${warn.map(esc).join(', ')}은(는) 급식 의견의 내용을 담은 단어예요. 제외하면 어떤 정보가 사라질까요?</p>`:ex.length?'<p class="tip">강조하거나 시간을 나타내는 말을 제외해서 내용 단어의 순위가 올라갔는지 확인해 보세요.</p>':''}
+<label for="f-wc-why"><b>어떤 단어의 순위가 달라졌고, 왜 달라졌나요?</b></label>${ta('wc.why',w.why,'단어 이름과 순위 변화를 넣어 써 보세요.',3)}${crit(st,'wc',['순위가 달라진 단어를 구체적으로 썼다.','제외한 단어 때문에 달라졌다는 이유를 썼다.'],'"너무", "정말"을 제외하자 "급식"과 "줄"의 순위가 올라갔다. 강조하는 말이 빠지면서 내용을 담은 단어가 더 잘 보이게 되었기 때문이다.')}`};
+  const draw=()=>keepFocus(host,()=>{
+    const slotBtn=(k,lab)=>`<button type="button" class="slot" data-slot="${k}" data-l="slot" data-a="${k}" data-fk="slot-${k}"><b>${lab}</b>${st[k]?vlab(st[k]):'비어 있어요(변수를 끌어 놓거나 선택 후 누르세요)'}</button>`;
+    const head=U3V.map(([k])=>`<th scope="col"><button type="button" class="vchip" draggable="true" data-var="${k}" data-l="pick" data-a="${k}" data-fk="chip-${k}" aria-pressed="${pick===k}">${vlab(k)}</button></th>`).join('');
+    const body=DATA.slice(0,8).map((d,i)=>`<tr><th scope="row">#${i+1}</th><td>${GN[d.g]}</td>${U3V.map(([k])=>`<td>${f1(d[k])}</td>`).join('')}</tr>`).join('');
+    const can=st.X&&st.Y&&st.X!==st.Y;
+    host.innerHTML=`<div class="sec lab"><h2>그래프 만들기 작업대: 운동 시간과 소모 열량 사이에 어떤 관계가 있을까?</h2>
+${lead('운동 시간과 소모 열량에는 어떤 관계가 있을까요?','아래 [1. 예측하기]에서 하나를 고르세요.')}<div id="nextbox" class="nextbox" role="status" aria-live="polite">${nx()}</div>
+<p class="sm">교과서 칼로리 데이터의 구조를 본뜬 가상 120명 자료예요. 아래는 8명이에요.</p>
+<div class="tw"><table class="tt"><thead><tr><th>기록</th><th>성별</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
+<fieldset><legend>1. 예측하기</legend><div class="radios">${Object.entries(PRED3).map(([k,v])=>radio('u3pred',k,v,st.pred)).join('')}</div></fieldset>
+<h3>2. 변수 배치하기</h3><p class="sm">표의 변수 이름(머리글)을 아래 칸으로 끌어 놓거나, 머리글을 눌러 선택한 뒤 칸을 누르세요. ${pick?`<b>선택한 변수: ${vlab(pick)}</b>`:''}</p>
+<div class="slotrow">${slotBtn('X','가로축(X)')}${slotBtn('Y','세로축(Y)')}<button type="button" class="btn small" data-l="clearslots">칸 비우기</button></div>
+<div class="row"><label><input type="checkbox" id="u3col" ${st.color==='g'?'checked':''}> 성별로 점 구분</label><label><input type="checkbox" id="u3reg" ${st.reg?'checked':''}> 회귀선</label><button type="button" class="btn primary" data-l="draw" ${can?'':'disabled'}>그래프 그리기</button><span class="sm">${can?'':'가로축과 세로축에 서로 다른 변수를 놓으면 그릴 수 있어요.'}</span></div>
+${st.drawn&&(st.drawn.X!==st.X||st.drawn.Y!==st.Y)?'<p class="note">축 배치를 바꿨어요. [그래프 그리기]를 눌러 반영하세요.</p>':''}
+<div id="u3cv"></div><div class="row"><button type="button" class="btn small" data-l="prev">이전 점</button><button type="button" class="btn small" data-l="next">다음 점</button><span class="sm">점은 가로축 값이 작은 순서로 이동해요.</span></div>
+<div id="u3sel" class="pane" aria-live="polite"></div><div id="u3stat" aria-live="polite"></div>
+<div class="row"><button type="button" class="btn ghost small" data-l="hint">${st.hint?'힌트 열림':'힌트 보기'}</button></div>
+${st.hint?`<div class="hintbox"><b>힌트</b> 운동 시간을 가로축(원인으로 생각하는 변수), 소모 열량을 세로축에 놓아 보세요. 막혔다면 아래 버튼으로 칸을 한 번에 채울 수 있어요. 그래프는 직접 그려 주세요.<div class="row"><button type="button" class="btn small" data-l="example">예시 설정 적용</button></div></div>`:''}
+<h3>3. 짧은 기록과 긴 기록에서 점 하나씩 골라 비교하기</h3><p class="sm">그래프에서 운동 시간이 짧은 점과 긴 점을 하나씩 눌러 값을 비교해 보세요.</p><div id="u3cmp" aria-live="polite"></div>
+<h3>4. 한두 문장으로 해석하기</h3><label for="f-interp"><b>두 점의 비교와 산점도 전체에서 보이는 경향을 바탕으로, 운동 시간과 소모 열량의 관계를 한두 문장으로 써 보세요.</b></label>${ta('interp',st.interp||'','예: 운동 시간이 길었던 기록의 열량이 더 컸고, 전체 점도 오른쪽 위로 모여 있어서…',3)}${crit(st,'interp',['고른 두 점의 값(운동 시간·열량)을 비교해 썼다.','산점도 전체의 경향(점들의 위치, 회귀선 방향)을 함께 썼다.','두 점만으로 전체나 원인을 확정할 수 없다는 점(한계)을 썼다.'],'짧은 기록(12분, 80kcal)보다 긴 기록(45분, 310kcal)의 열량이 더 컸고, 산점도 전체도 오른쪽 위로 모여 있어서 운동 시간이 길수록 열량이 큰 경향이 보인다. 다만 두 점만으로는 전체를 말할 수 없고 운동 강도 같은 다른 요인도 있을 수 있어서 원인이라고 단정할 수는 없다.')}
+<h3>제출하기</h3>${subBlock(ch,st)}</div>
+<details class="sec" id="u3more" ${st.wcOpen?'open':''}><summary><b>더 해보기</b> 워드 클라우드: 분석에서 제외할 단어 고르기</summary><p>가상의 급식 의견 문장을 불러와 분석에서 제외할 단어를 고르고, 제외하기 전후의 워드 클라우드와 단어 빈도표를 비교해 보세요.</p><div id="u3wc">${wcHTML()}</div></details>`;
+    drawChart();upd();
+  });
+  const place=(k,v)=>{st[k]=v;pick=null;touch(ch);draw()};
+  host.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-var]');if(c){e.dataTransfer.setData('text/plain',c.dataset.var);e.dataTransfer.effectAllowed='copy'}});
+  ['dragenter','dragover'].forEach(n=>host.addEventListener(n,e=>{const s=e.target.closest&&e.target.closest('[data-slot]');if(s){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';s.classList.add('over')}}));
+  host.addEventListener('dragleave',e=>{const s=e.target.closest&&e.target.closest('[data-slot]');if(s)s.classList.remove('over')});
+  host.addEventListener('drop',e=>{const s=e.target.closest&&e.target.closest('[data-slot]');if(s){e.preventDefault();const v=e.dataTransfer.getData('text/plain');if(U3V.some(a=>a[0]===v))place(s.dataset.slot,v)}});
+  const order=()=>cv?[...cv.pts].sort((a,b)=>a.px-b.px).map(p=>p.i):[];
+  bindLab(host,ch,st,draw,{
+    next:nx,
+    change:(e,d)=>{const t=e.target;
+      if(t.name==='u3pred'){st.pred=t.value;touch(ch);d()}
+      else if(t.id==='u3col'){st.color=t.checked?'g':'n';touch(ch);drawChart()}
+      else if(t.id==='u3reg'){st.reg=t.checked;touch(ch);drawChart()}
+      else if(t.dataset.wc!==undefined){const w=t.dataset.wc,ex=st.wc.excl;st.wc.excl=t.checked?[...new Set([...ex,w])]:ex.filter(x=>x!==w);st.wcOpen=true;touch(ch);d()}},
+    click:(a,v,b,d)=>{
+      if(a==='pick'){pick=pick===v?null:v;d()}
+      else if(a==='slot'){if(pick)place(v,pick);else if(st[v]){st[v]='';touch(ch);d()}}
+      else if(a==='clearslots'){st.X='';st.Y='';pick=null;touch(ch);d()}
+      else if(a==='draw'){if(!(st.X&&st.Y&&st.X!==st.Y))return;const same=st.drawn&&isQPair(st.drawn.X,st.drawn.Y)&&isQPair(st.X,st.Y);st.drawn={X:st.X,Y:st.Y};st.sel=null;if(!isQPair(st.X,st.Y)){st.ptS=-1;st.ptL=-1}touch(ch);d()}
+      else if(a==='prev'||a==='next'){const o=order();if(!o.length)return;let k=o.indexOf(st.sel);k=k<0?(a==='next'?0:o.length-1):(k+(a==='next'?1:-1)+o.length)%o.length;st.sel=o[k];touch(ch);drawChart();upd()}
+      else if(a==='setS'||a==='setL'){if(st.sel==null||!st.drawn||!isQPair(st.drawn.X,st.drawn.Y))return;const tm=DATA[st.sel]['운동시간'],short=a==='setS';
+        if(short&&tm>=medT){flash(host,`이 점은 운동 시간이 ${f1(tm)}분으로 긴 쪽이에요. 짧은 기록은 ${f1(medT)}분보다 짧은 점에서 골라 주세요.`);return}
+        if(!short&&tm<=medT){flash(host,`이 점은 운동 시간이 ${f1(tm)}분으로 짧은 쪽이에요. 긴 기록은 ${f1(medT)}분보다 긴 점에서 골라 주세요.`);return}
+        flash(host,'');if(short)st.ptS=st.sel;else st.ptL=st.sel;touch(ch);drawChart();upd()}
+      else if(a==='hint'){st.hint=true;touch(ch);d()}
+      else if(a==='example'){st.X='운동시간';st.Y='열량';touch(ch);d()}
+      else if(a==='wcload'){st.wc.loaded=true;st.wcOpen=true;touch(ch);d()}
+      else if(a==='submit'){const m=[];if(!st.pred)m.push('결과 예측');if(!st.drawn||!isQPair(st.drawn.X,st.drawn.Y))m.push('운동 시간과 소모 열량으로 그린 그래프');if(st.ptS<0)m.push('운동 시간이 짧은 점 고르기');if(st.ptL<0)m.push('운동 시간이 긴 점 고르기');if(!(st.interp||'').trim())m.push('한두 문장 해석');
+        if(m.length)return missing(host,m);flash(host,'');submitNow(ch,st);d()}}});
+  draw();
+}
+const LAB={u1:labU1,u2:labU2,u3:labU3};
+function labSummary(ch,l){
+  if(!l)return'<p class="sm">제출본이 없어요.</p>';const ex=t=>t&&String(t).trim()?`<p>${esc(t)}</p>`:'<p class="sm">작성하지 않음</p>';
+  const ck=(k,n)=>{const v=(l.sc&&l.sc[k])||[];return`<span class="sm">자기 점검 ${v.filter(Boolean).length}/${n}</span>`};
+  const when=l.ts?`<p class="sm">제출 시각 ${esc(fmtT(l.ts))}</p>`:'';
+  if(ch==='u1'){const s=x=>x?`${esc(PLAB[x.pool]||x.pool)} · ${esc(MLAB[x.method]||x.method)} · ${f2(x.n)==='-'?'':Math.round(x.n)}명 · 항목 ${esc((x.items||[]).join(', '))} → 평균 <b>${f2(x.mean)}</b>${x.nUse!=null?` (이용 ${x.nUse}명, 평균 ${x.meanUse==null?'-':f2(x.meanUse)})`:''}`:'-',r=l.result;
+    return`${when}<ul class="fbk"><li><b>예측</b> ${esc(PRED1[l.pred]||'없음')}</li><li><b>첫 결과 A</b> ${s(l.A)}</li><li><b>방법만 바꾼 결과 B</b> ${s(l.B)}</li>${r?`<li><b>계산 결과</b> 실제 평균 ${f2(r.trueMean)}점 대비 A ${(r.dA>=0?'+':'')+f2(r.dA)}, B ${(r.dB>=0?'+':'')+f2(r.dB)} · 방법이 조사 목적에 적합: A ${r.fitA?'예':'아니오'}, B ${r.fitB?'예':'아니오'}</li>`:''}</ul><p><b>학생의 판단: 어떤 방법이 더 적절하고 왜?</b> <span class="mark mid">확인 필요</span> ${ck('answer',3)}</p>${ex(l.answer)}`}
+  if(ch==='u2'){const R_=l.result||{orig:{},cur:{},changes:[]},chs=(R_.changes||[]).map(c=>`${c.d}일 ${c.from===null?'빈칸':c.from} → ${c.t==='drop'?'제외':c.t==='edit'?c.to+'로 수정':'그대로 둠'}`).join(', ')||'처리한 행 없음';
+    return`${when}<ul class="fbk"><li><b>예측</b> ${esc(PRED2[l.pred]||'없음')}</li><li><b>처리한 행</b> ${esc(chs)}</li><li><b>행 수·평균</b> 원본 ${R_.orig.n}행·유효 기록 ${R_.orig.nv}개·평균 ${f1(R_.orig.mean)}kWh → 처리 후 ${R_.cur.n}행·유효 기록 ${R_.cur.nv}개·평균 ${f1(R_.cur.mean)}kWh</li>${l.A?`<li><b>처리 A</b> ${esc(l.A.text)} (${l.A.n}행·${f1(l.A.mean)}kWh)</li>`:''}<li><b>최종 선택</b> ${l.finalPick==='A'?'처리 A':'현재 처리'}</li></ul><p><b>${esc(l.rowPick||'-')}일 행 처리 이유</b> <span class="mark mid">확인 필요</span> ${ck('row',3)}</p>${ex(l.rowWhy)}<p><b>최종 처리 선택 이유</b> <span class="mark mid">확인 필요</span> ${ck('fin',2)}</p>${ex(l.finalWhy)}`}
+  const d=l.drawn,R3=l.result||{pts:[]},pt=(p,n)=>p?`${n} #${(p.i|0)+1}(운동 ${f1(p.t)}분, ${f1(p.k)}kcal)`:`${n} 없음`;
+  return`${when}<ul class="fbk"><li><b>예측</b> ${esc(PRED3[l.pred]||'없음')}</li><li><b>그래프 설정</b> ${d?`가로축 ${esc(vlab(d.X))} · 세로축 ${esc(vlab(d.Y))} · 점 ${l.color==='g'?'성별 구분':'색 없음'} · 회귀선 ${l.reg?'표시':'없음'} · r = ${f2(R3.r)}`:'그래프를 그리지 않음'}</li><li><b>고른 두 점</b> ${pt(R3.pts&&R3.pts[0],'짧은 기록')} / ${pt(R3.pts&&R3.pts[1],'긴 기록')}</li></ul><p><b>학생의 해석</b> <span class="mark mid">확인 필요</span> ${ck('interp',3)}</p>${ex(l.interp)}${l.wc&&l.wc.loaded?`<p><b>더 해보기(워드 클라우드)</b> 제외한 단어: ${esc((l.wc.excl||[]).join(', ')||'없음')}</p>${ex(l.wc.why)}`:''}`}
+
+/* ===================== 확인 문제 ===================== */
+const qs_=ch=>{const r=rec(ch);return r.q=r.q||{a:{},h:{},t:'',chk:[],att:[],mode:'edit'}};
+const isRight=(q,att,id)=>att&&att.a[q.id]===q.a;
+const score=(ch,att)=>CH[ch].qs.filter(q=>att.a[q.id]===q.a).length;
+function essayCard(ch,Q,result){
+  const E=CH[ch].essay;
+  return`<fieldset class="qcard"><legend><span class="qno">서술 문항</span><span class="qk">자기 점검</span></legend><p class="qt">${E.prompt}</p>
+<label for="essay" class="sm">내 답 (이름 등 개인정보는 쓰지 마세요)</label><textarea id="essay" aria-describedby="crit">${esc(Q.t)}</textarea>
+<div id="crit"><h3>자기 점검 기준</h3><p class="sm">쓴 뒤 아래 기준에 맞는지 스스로 확인하고 체크하세요.</p><ul class="crit">${E.criteria.map((c,i)=>`<li><label><input type="checkbox" data-chk="${i}" ${Q.chk[i]?'checked':''}><span>${c}</span></label></li>`).join('')}</ul></div>
+${result?`<div class="exp"><b>예시 답안</b><br>${E.example}</div><p class="sm">이 문항은 자동으로 채점하지 않고 선생님이 확인해요. 예시와 같은 문장이 아니어도 기준을 채우면 좋아요.</p>`:`<details><summary>예시 답안 보기</summary><div class="exp">${E.example}</div></details>`}</fieldset>`;
+}
+function editHTML(ch){
+  const Q=qs_(ch),D=CH[ch],last=Q.att[Q.att.length-1];
+  const cards=D.qs.map((q,i)=>`<fieldset class="qcard" id="${ch}-${q.id}"><legend><span class="qno">문항 ${i+1}</span><span class="qk">${q.k}</span>${last?`<span class="badge ${isRight(q,last)?'ok':'no'}">지난 시도 ${isRight(q,last)?'맞음':'틀림'}</span>`:''}</legend><p class="qt">${q.q}</p><div class="opts">${q.o.map((o,j)=>`<label class="opt ${Q.a[q.id]===j?'on':''}"><input type="radio" name="${ch}-${q.id}" value="${j}" data-q="${q.id}" ${Q.a[q.id]===j?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div><div class="hintrow" data-hint="${q.id}">${hintHTML(Q,q)}</div></fieldset>`).join('');
+  const answered=D.qs.filter(q=>Q.a[q.id]!==undefined).length;
+  return`<div class="sec"><h2>확인 문제</h2><p>${last?'지난 시도의 답이 남아 있어요. 바꾸고 싶은 문항만 고쳐서 다시 제출하세요.':'답을 고르고 제출하세요. 틀린 답이 있어도, 비워 둔 문항이 있어도 제출할 수 있어요.'} 힌트를 열면 기록돼요.</p></div>${cards}${essayCard(ch,Q,false)}<div class="submitrow"><button type="button" class="btn primary" data-act="submit">${last?'다시 제출하기':'제출하기'}</button><span class="sm" id="ansct">답한 문항 ${answered} / ${D.qs.length} · 비운 문항은 틀린 것으로 처리돼요</span></div>`;
+}
+const hintHTML=(Q,q)=>Q.h[q.id]?`<p class="hintbox"><b>힌트</b> ${q.h}</p>`:`<button type="button" class="btn ghost small" data-act="hint" data-arg="${q.id}">힌트 보기</button>`;
+function resultHTML(ch){
+  const Q=qs_(ch),D=CH[ch],N=D.qs.length,first=Q.att[0],last=Q.att[Q.att.length-1],hints=D.qs.filter(q=>Q.h[q.id]).length;
+  const fs=score(ch,first),ls=score(ch,last),re=Q.att.length>1;
+  const wrong=D.qs.filter(q=>!isRight(q,last));
+  const refs=[...new Set(wrong.map(q=>q.ref))];
+  const items=D.qs.map((q,i)=>{const fa=isRight(q,first),la=isRight(q,last),sel=last.a[q.id];
+    return`<div class="rq ${la?'right':'wrong'}"><div class="hd"><b>문항 ${i+1}</b><span class="qk">${q.k}</span><span class="badge ${fa?'ok':'no'}">첫 시도 ${fa?'맞음':'틀림'}</span>${re?`<span class="badge ${la?'ok':'no'}">최근 ${la?'맞음':'틀림'}</span>`:''}${Q.h[q.id]?'<span class="badge warn">힌트 사용</span>':''}</div>
+<p class="qt">${q.q}</p><p>내 답(최근): ${sel===undefined?'<b>비워 둠</b>':'<b>'+esc(q.o[sel])+'</b>'} · 정답: <b>${esc(q.o[q.a])}</b></p>
+<div class="exp"><b>해설</b> ${q.e}</div>${!la&&sel!==undefined&&q.w[sel]?`<p class="sm">이렇게 생각했나요? ${q.w[sel]}</p>`:''}
+${la?'':`<button type="button" class="btn small" data-act="reread" data-arg="${q.ref}">다시 읽기: ${REF[q.ref]}</button>`}</div>`}).join('');
+  const att=Q.att.map((a,i)=>`${i+1}차 ${score(ch,a)}/${N}`).join(' → ');
+  return`<div class="sec"><h2 id="qresult" tabindex="-1">확인 문제 결과</h2>
+<div class="tiles"><div class="tile"><div class="v">${fs}/${N}</div><div class="k">첫 시도</div></div><div class="tile"><div class="v">${re?ls+'/'+N:'아직 없음'}</div><div class="k">재도전(최근)</div></div><div class="tile"><div class="v">${hints}문항</div><div class="k">힌트를 연 문항</div></div></div>
+<p>시도 기록: ${att}</p>
+${wrong.length?`<div class="tip"><b>다시 읽을 개념</b><div class="chips" style="margin:8px 0 0">${refs.map(r=>`<button type="button" class="btn small" data-act="reread" data-arg="${r}">${REF[r]}</button>`).join('')}</div></div>`:'<p class="tip"><b>모두 맞혔어요.</b> 서술 문항의 자기 점검도 확인해 보세요.</p>'}
+</div>
+${items}${essayCard(ch,Q,true)}
+<div class="sec"><div class="submitrow"><button type="button" class="btn primary" data-act="tosum">핵심 정리로 →</button>${wrong.length?'<button type="button" class="btn" data-act="retry">다시 풀기</button>':''}</div><p class="sm">${wrong.length?'전체 문제 화면으로 돌아가 답을 수정할 수 있어요. 첫 제출 기록은 남아요. 틀린 문항이 있어도 [핵심 정리로 →]로 바로 넘어갈 수 있어요.':'모두 맞혔어요. 핵심 정리에서 내용을 정리해 보세요.'}</p></div>`;
+}
+function renderQuiz(host,ch){const Q=qs_(ch);host.innerHTML=Q.mode==='result'&&Q.att.length?resultHTML(ch):editHTML(ch)}
+
+/* ===================== 핵심 정리 ===================== */
+function summaryHTML(ch){
+  const D=CH[ch],s=D.sum;
+  return`<div class="sec"><h2>핵심 정리</h2><ul class="crit" style="gap:10px">${s.pts.map(([t,r],i)=>`<li style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 320px">${t}</span><button type="button" class="btn small" data-act="reread" data-arg="${r}">다시 읽기</button></li>`).join('')}</ul></div>
+<div class="sec"><h2>용어 정리</h2>${tbl(['용어','뜻'],s.terms.map(t=>[`<b>${t[0]}</b>`,t[1]])).replace(/<td>/g,'<td class="l">')}</div>
+<div class="sec"><h2>자주 하는 오해</h2><div class="two">${s.misc.map(m=>`<div class="ex"><b>오해</b> ${m[0]}<br><b>바른 생각</b> ${m[1]}</div>`).join('')}</div></div>
+<div class="sec"><h2>학습 목표 점검</h2><ul class="crit">${D.goals.map(g=>`<li>${g.t}</li>`).join('')}</ul><div class="row"><button type="button" class="btn primary" data-act="tab" data-arg="quiz">확인 문제로 점검하기</button></div></div>
+<div class="sec"><div class="row"><button type="button" class="btn primary" data-act="home">단원 목록으로 돌아가기</button></div><p class="sm">확인 문제를 아직 제출하지 않았어도 돌아갈 수 있어요. 학습 번호와 저장된 기록은 그대로 남아요.</p></div>`;
+}
+
+/* ===================== 학생 화면 ===================== */
+let readHint=false,wantGate=false,route='',curCh='u1',pendingScroll=null,ignore=false;
+const TABS=[['read','개념 읽기'],['lab','실습'],['quiz','확인 문제'],['sum','핵심 정리']];
+function shell(ch,role){
+  const D=CH[ch];
+  return`<div data-ch="${ch}"><div class="topbar"><button type="button" class="link" data-act="home">← 챕터 목록으로</button><button type="button" class="link" data-act="first">첫 화면으로 돌아가기</button><span class="pill">${role==='teacher'?'교사용':'학생용'}</span></div>${role==='student'?idBar():''}
+<header class="chead"><p class="num">${D.no}</p><h1 id="ttl" tabindex="-1">${D.t}</h1><ul class="goals">${D.goals.map(g=>`<li>${g.t}</li>`).join('')}</ul></header>`;
+}
+const LOCKMSG='개념 읽기를 완료하면 열려요';
+function tabsHTML(ch,tab){const D=CH[ch],Q=qs_(ch),ok=!!rec(ch).read;
+  return TABS.map(([k,n])=>{const lock=!ok&&k!=='read';
+    return lock?`<button type="button" class="tab locked" disabled aria-disabled="true" title="${LOCKMSG}">${n} 🔒</button>`
+    :`<button type="button" class="tab" data-act="tab" data-arg="${k}" ${k===tab?'aria-current="page"':''}>${n}${k==='quiz'&&Q.att.length?`<span class="dot">${score(ch,Q.att[Q.att.length-1])}/${D.qs.length}</span>`:''}</button>`}).join('')+(ok?'':`<span class="sm lockmsg" id="lockmsg">${LOCKMSG}</span>`)}
+function studentView(app,ch,tab){
+  curCh=ch;if(!activeId){gate(app);return}const D=CH[ch],Q=qs_(ch);
+  if(tab!=='read'&&!rec(ch).read){tab='read';route=`${ch}-read`;try{history.replaceState(null,'',location.pathname+location.search+'#'+route)}catch(e){}}
+  app.innerHTML=shell(ch,'student')+`<nav class="tabs" aria-label="학습 화면">${tabsHTML(ch,tab)}</nav><main id="main"></main></div>`;
+  const main=$('#main',app);
+  if(tab==='read'){main.innerHTML=`<div class="chips" aria-label="이 화면의 내용">${D.secs.map(s=>`<button type="button" class="btn small" data-act="jump" data-arg="${s}">${REF[s]}</button>`).join('')}</div>`+CONCEPT[ch]()+`<div class="sec" id="readbox"><label class="readok"><input type="checkbox" data-readok="1" ${rec(ch).read?'checked':''}> 이 단원의 개념을 끝까지 읽고 이해했어요 (읽기 확인)</label><p class="sm">체크하면 개념 읽기 완료로 기록되고 위의 [실습]·[확인 문제]·[핵심 정리] 탭과 아래 [실습하러 가기 →]가 열려요. 체크하기 전에는 잠겨 있어요.</p></div><div class="row"><button type="button" class="btn primary" id="tolab" data-act="tab" data-arg="lab" ${rec(ch).read?'':'disabled'}>실습하러 가기 →</button></div>`;afterConcept(ch,main)}
+  else if(tab==='lab'){const h=document.createElement('div');main.appendChild(h);LAB[ch](h);main._lab=h;main.insertAdjacentHTML('beforeend','<div class="row"><button type="button" class="btn primary" data-act="tab" data-arg="quiz">확인 문제 풀기</button></div>')}
+  else if(tab==='quiz'){const h=document.createElement('div');h.id='quizhost';main.appendChild(h);renderQuiz(h,ch)}
+  else main.innerHTML=summaryHTML(ch);
+}
+
+/* ===================== 교사용 화면 ===================== */
+/* ---------- 상태 ---------- */
+let S=load('bd3-ui',{});S.role=S.role==='teacher'?'teacher':'student';
+let DB=load('bd3-db',{students:{}});DB.students=DB.students&&typeof DB.students==='object'?DB.students:{};
+let T=load('bd3-teacher',{rows:{},chk:{}});T.chk=(T.chk&&typeof T.chk==='object')?T.chk:{};if(!T.rows||typeof T.rows!=='object'||Array.isArray(T.rows))T.rows={};
+let activeId='';try{sessionStorage.removeItem('bd3-active')}catch(e){}
+S.role='student';
+const save=()=>store('bd3-ui',S),saveT=()=>store('bd3-teacher',T),saveDB=()=>{store('bd3-db',DB);schedPush()};
+const setActive=id=>{activeId=id;try{if(id)sessionStorage.setItem('bd3-active',id);else sessionStorage.removeItem('bd3-active')}catch(e){}};
+function rec(ch){const s=DB.students[activeId]||(DB.students[activeId]={ch:{},made:Date.now()});s.ch=s.ch||{};return s.ch[ch]=s.ch[ch]||{ts:0,read:false,q:null,lab:null}}
+function touch(ch){if(!activeId)return;rec(ch).ts=Date.now();saveDB()}
+const prog=(r,ch)=>{const c=(r&&r[ch])||{},q=c.q||{att:c.att};return{read:!!c.read,lab:!!(c.lab&&c.lab.sub),quiz:!!(q&&Array.isArray(q.att)&&q.att.length)}};
+const progN=r=>CHS.reduce((n,ch)=>{const p=prog(r,ch);return n+p.read+p.lab+p.quiz},0);
+const ptot=()=>CHS.length*3;
+const flat=c=>({ts:+c.ts||0,read:!!c.read,lab:c.lab||null,att:(c.q&&Array.isArray(c.q.att)?c.q.att:Array.isArray(c.att)?c.att:[]).filter(a=>a&&a.a),h:(c.q&&c.q.h)||c.h||{},t:String((c.q&&c.q.t)||c.t||''),chk:(c.q&&c.q.chk)||c.chk||[]});
+const SRVP={};
+function rowsToCh(L){const by={},out={};L.forEach(x=>{const a=x.ans;if(a&&typeof a==='object'&&CHS.includes(a.ch))(by[a.ch]=by[a.ch]||[]).push(x)});
+  Object.keys(by).forEach(ch=>{const R=by[ch].slice().sort((p,q)=>String(p.at).localeCompare(String(q.at)));
+    const quiz=R.filter(x=>x.ans.kind==='quiz'),labs=R.filter(x=>x.ans.kind==='lab'&&x.ans.sub&&typeof x.ans.sub==='object');
+    const att=quiz.map(x=>{const a={};CH[ch].qs.forEach(q=>{const it=x.ans.items&&x.ans.items[q.id];if(it&&Number.isInteger(it.choice)&&it.choice>=1&&it.choice<=q.o.length)a[q.id]=it.choice-1});return{a}});
+    const c={ts:Date.parse(R[R.length-1].at)||0,read:true,q:null,lab:null};
+    if(att.length)c.q={a:{...att[att.length-1].a},h:{},t:'',chk:[],att,mode:'result'};
+    if(labs.length)c.lab={sub:labs[labs.length-1].ans.sub,imp:1};
+    out[ch]=c});
+  return out}
+function allRows(){const m={};
+  const add=(id,ch,sample,src)=>{const o=m[id]||(m[id]={id,sample,src:[],ch:{}});if(!o.src.includes(src))o.src.push(src);
+    Object.keys(ch||{}).forEach(c=>{if(!CHS.includes(c)||!ch[c])return;const f=flat(ch[c]);const cur=o.ch[c];if(!cur||f.ts>=cur.ts)o.ch[c]=f})};
+  Object.keys(T.rows).forEach(id=>add(id,T.rows[id].ch,false,'학생 파일'));
+  Object.keys(SRVP).forEach(id=>add(id,SRVP[id],false,'서버'));
+  if(sbT.rows&&sbT.rows.length){const g={};sbT.rows.forEach(x=>{(g[x.no]=g[x.no]||[]).push(x)});Object.keys(g).forEach(id=>add(id,rowsToCh(g[id]),false,'서버 제출'))}
+  Object.keys(DB.students).forEach(id=>add(id,DB.students[id].ch,false,'이 브라우저'));
+  return Object.values(m).sort((a,b)=>a.id.localeCompare(b.id,'ko'))}
+const tCount=()=>allRows().length;
+/* ---------- 내 기록 백업 · 복원 / 학생 답안 파일 가져오기 (서버 없이 JSON 파일로만) ---------- */
+const BK_ID=/^[A-Za-z0-9가-힣_-]{1,12}$/;
+const cnum=(v,d=0)=>(typeof v==='number'||typeof v==='string'&&v.trim()!=='')&&Number.isFinite(+v)?+v:d;
+function cleanJ(v,d=0){
+  if(v===null||typeof v==='boolean')return v;
+  if(typeof v==='number')return Number.isFinite(v)?v:null;
+  if(typeof v==='string')return v.slice(0,4000);
+  if(d>7)return null;
+  if(Array.isArray(v))return v.slice(0,200).map(x=>cleanJ(x,d+1));
+  if(typeof v==='object'){const r={};Object.keys(v).slice(0,80).forEach(k=>{if(/^[A-Za-z0-9_가-힣]{1,24}$/.test(k)&&k!=='__proto__'&&k!=='constructor'&&k!=='prototype')r[k]=cleanJ(v[k],d+1)});return r}
+  return null}
+function cleanChap(c){if(!c||typeof c!=='object')return null;
+  const o={ts:cnum(c.ts),read:!!c.read,q:null,lab:null};
+  if(c.q&&typeof c.q==='object'){const q=c.q;o.q={a:(q.a&&typeof q.a==='object'&&!Array.isArray(q.a))?cleanJ(q.a):{},h:(q.h&&typeof q.h==='object'&&!Array.isArray(q.h))?cleanJ(q.h):{},t:typeof q.t==='string'?q.t.slice(0,3000):'',chk:(Array.isArray(q.chk)?q.chk:[]).slice(0,8).map(x=>x?1:0),
+    att:(Array.isArray(q.att)?q.att:[]).slice(0,20).filter(x=>x&&typeof x==='object'&&x.a&&typeof x.a==='object').map(x=>({a:cleanJ(x.a)})),mode:q.mode==='result'?'result':'edit'};
+    if(!o.q.att.length)o.q.mode='edit'}
+  if(c.lab&&typeof c.lab==='object'){o.lab=cleanJ(c.lab);if(c.lab.sub&&typeof c.lab.sub==='object')o.lab.sub=cleanJ(c.lab.sub);else delete o.lab.sub}
+  return o}
+function backupObj(){const s=DB.students[activeId],ch={};
+  CHS.forEach(c=>{const r=s&&s.ch&&s.ch[c];if(r)ch[c]=copyJ(r)});
+  return{app:'bd3',kind:'student-backup',v:4,id:activeId,saved:new Date().toISOString(),ch}}
+function parseBackup(text){
+  if(String(text||'').length>3000000)return{err:'파일이 너무 커요.'};
+  let o;try{o=JSON.parse(String(text))}catch(e){return{err:'JSON 파일이 아니에요.'}}
+  if(!o||typeof o!=='object'||o.app!=='bd3')return{err:'이 교과서의 [내 기록 백업]으로 만든 파일이 아니에요.'};
+  if(o.kind!=='student-backup')return{err:'학생 백업 파일 형식이 아니에요.'};
+  if(typeof o.id!=='string'||!BK_ID.test(o.id))return{err:'학습 번호가 올바르지 않아요.'};
+  if(!o.ch||typeof o.ch!=='object'||Array.isArray(o.ch))return{err:'기록 내용이 없어요.'};
+  const ch={};CHS.forEach(c=>{const n=cleanChap(o.ch[c]);if(n)ch[c]=n});
+  return{id:o.id.toUpperCase(),saved:typeof o.saved==='string'?o.saved.slice(0,30):'',ch}}
+const hasAny=r=>!!(r&&(r.read||r.lab||(r.q&&(r.q.att.length||Object.keys(r.q.a||{}).length||r.q.t))));
+const curHasData=()=>{const s=DB.students[activeId];return !!(s&&s.ch&&CHS.some(c=>hasAny(s.ch[c])))};
+function saveMsg(){return''}
+function downloadJSON(obj,name){const st=$('#bkst');
+  try{const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);return true}catch(e){return false}}
+/* 교사용: 제출된 것만 남기기 (작성 중 답안은 버림) */
+function submittedOnly(n){const o={ts:n.ts,read:n.read,lab:null,q:null};
+  if(n.lab&&n.lab.sub)o.lab={sub:n.lab.sub,imp:1};
+  if(n.q&&n.q.att&&n.q.att.length)o.q={att:n.q.att,h:n.q.h,t:n.q.t,chk:n.q.chk};
+  return o}
+const hasSub=n=>!!(n&&(n.read||(n.lab&&n.lab.sub)||(n.q&&n.q.att&&n.q.att.length)));
+function importTeacher(text){const p=parseBackup(text);if(p.err)return{kind:'invalid',msg:p.err};
+  let draft=0,added=0,upd=0,dup=0,old=0,labs=0,qz=0;
+  CHS.forEach(c=>{const n=p.ch[c];if(!n)return;if(n.lab&&!n.lab.sub||(n.q&&!n.q.att.length&&Object.keys(n.q.a||{}).length))draft++;
+    const so=submittedOnly(n);if(!hasSub(so))return;
+    const row=T.rows[p.id]||(T.rows[p.id]={sample:false,ch:{}});const cur=row.ch[c];
+    if(so.lab)labs++;if(so.q)qz++;
+    if(!cur){row.ch[c]=so;added++}
+    else if(so.ts>cur.ts){row.ch[c]=so;upd++}
+    else if(so.ts===cur.ts&&JSON.stringify(so)===JSON.stringify(cur))dup++;
+    else old++});
+  if(!added&&!upd&&!dup&&!old){Object.keys(T.rows).forEach(k=>{if(!Object.keys(T.rows[k].ch).length)delete T.rows[k]});return{kind:'empty',id:p.id,draft}}
+  if(!added&&!upd)return{kind:dup?'dup':'older',id:p.id,dup,old};
+  return{kind:'ok',id:p.id,added,upd,dup,old,labs,qz,draft}}
+/* ---------- 제출 결과를 Supabase(learning_results)에 저장 ---------- */
+const SB_URL=SUPABASE_URL.replace(/\/+$/,''),SB_OK=/^https?:\/\/[^\s]+$/.test(SB_URL)&&SUPABASE_KEY.length>10;
+const sbHead=tok=>Object.assign({apikey:SUPABASE_KEY,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:(/^eyJ/.test(SUPABASE_KEY)?{Authorization:'Bearer '+SUPABASE_KEY}:{}));
+const PQ='bd3-pending';                       // 서버에 아직 못 보낸 제출만 잠시 보관 (결과 저장소가 아님)
+let pend=(()=>{const a=load(PQ,[]);return Array.isArray(a)?a.filter(x=>x&&x.row&&typeof x.row==='object').slice(0,200):[]})();
+const savePend=()=>{try{pend.length?localStorage.setItem(PQ,JSON.stringify(pend)):localStorage.removeItem(PQ)}catch(e){}};
+const LABN={u1:'표본 추출 방법 비교',u2:'측정 실패·이상값 전처리',u3:'산점도 그리기와 해석'};
+const secName=ch=>`${CH[ch].no} ${CH[ch].t}`;
+function quizRow(ch,Q){const att=Q.att[Q.att.length-1],items={};CH[ch].qs.forEach(q=>{const v=att.a[q.id];items[q.id]={choice:v===undefined?null:v+1,correct:v===q.a}});
+  return{student_number:activeId,lesson_section:secName(ch),activity_name:`확인 문제 ${Q.att.length}차 제출`,answers:{kind:'quiz',ch,attempt:Q.att.length,items},score:score(ch,att),total_questions:CH[ch].qs.length,submitted_at:new Date().toISOString()}}
+function labRow(ch,sub){return{student_number:activeId,lesson_section:secName(ch),activity_name:`실습: ${LABN[ch]}`,answers:{kind:'lab',ch,sub:JSON.parse(JSON.stringify(sub))},score:0,total_questions:0,submitted_at:new Date().toISOString()}}
+function sendResult(row){if(!activeId)return;pend.push({row,tries:0});savePend();sendPending()}
+const srvS={state:'',msg:'',at:'',timer:null,busy:false,retry:0};
+function setSrv(st,msg){srvS.state=st;srvS.msg=msg||'';const b=$('#srvbar');if(!b)return;
+  if(st==='ok'){srvS.closed=false}clearTimeout(srvS.hide);
+  const show=st&&S.role==='student'&&!!activeId&&!srvS.closed;b.hidden=!show;document.body.classList.toggle('srvpad',show&&st!=='ok');if(show&&st==='ok')srvS.hide=setTimeout(()=>{b.hidden=true},4000);b.dataset.state=st;const n=pend.length;
+  const T={sending:'서버에 저장 중…',ok:`서버에 저장했어요${srvS.at?` (${srvS.at})`:''}`,fail:`서버에 저장하지 못했어요 · 자동으로 다시 시도해요 (대기 ${n}건)`,denied:'서버가 저장을 거절했어요. 선생님께 알려 주세요.',noconf:'서버가 아직 연결되지 않아 결과가 이 브라우저에만 남아 있어요.'};
+  $('#srvtxt',b).textContent=(T[st]||'')+(msg&&(st==='fail'||st==='denied')?` — ${msg}`:'');
+  const bt=$('button[data-act=srvretry]',b);bt.hidden=!(st==='fail'||st==='denied');bt.disabled=st==='sending'}
+async function postRow(row){let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+  try{r=await fetch(`${SB_URL}/rest/v1/${RESULT_TABLE}`,{method:'POST',headers:Object.assign(sbHead(),{Prefer:'return=minimal'}),body:JSON.stringify(row),signal:ac.signal})}
+  catch(e){return{retry:true,msg:'서버에 연결할 수 없어요 ('+(e&&e.name==='AbortError'?'시간 초과':'네트워크 차단 또는 주소 오류')+': '+((e&&e.message)||'')+')'}}finally{clearTimeout(to)}
+  if(r.ok)return{ok:true};let j=null;try{j=await r.json()}catch(e){}
+  const msg=((j&&(j.message||j.hint))||'오류')+' ['+r.status+(j&&j.code?' '+j.code:'')+']';
+  if(r.status>=500||r.status===429||r.status===408)return{retry:true,msg};
+  return{ok:false,status:r.status,msg:(r.status===401||r.status===403||(j&&j.code==='42501'))?'저장 권한이 없어요 ['+r.status+(j&&j.code?' '+j.code:'')+'] 서버 응답: '+((j&&(j.message||j.hint))||'(내용 없음)'):(r.status===404?'테이블 또는 주소를 찾을 수 없어요 [404]':msg)}}
+async function sendPending(manual){
+  if(srvS.busy)return;if(!SB_OK){if(pend.length||manual)setSrv('noconf');return}
+  if(manual)pend.forEach(x=>{x.dead=false});
+  clearTimeout(srvS.timer);let todo=pend.filter(x=>!x.dead);if(!todo.length){if(pend.length)setSrv('denied',(pend[0].err||''));return}
+  srvS.busy=true;setSrv('sending');let transient=false;
+  try{for(const it of todo){const r=await postRow(it.row);
+      if(r.ok){pend.splice(pend.indexOf(it),1);savePend()}
+      else if(r.retry){transient=true;it.tries=(it.tries||0)+1;srvS.msg=r.msg;break}
+      else{it.dead=true;it.err=r.msg;savePend()}}}
+  finally{srvS.busy=false}
+  savePend();
+  if(transient){setSrv('fail',srvS.msg);const d=[8,16,30,60][Math.min(srvS.retry++,3)]*1000;srvS.timer=setTimeout(()=>sendPending(),d)}
+  else if(pend.some(x=>x.dead)){setSrv('denied',(pend.find(x=>x.dead)||{}).err||'')}
+  else{srvS.retry=0;srvS.at=new Date().toLocaleTimeString('ko-KR');setSrv('ok')}}
+
+/* ---------- 교사: Supabase 로그인(Auth) 후 제출 결과 조회 ---------- */
+const sbT={token:'',email:'',rows:null,err:'',busy:false,at:null,msg:'',arm:'',note:''};
+/* ---------- 서버 자동 저장·불러오기 (번호가 같으면 어느 컴퓨터에서나 이어서) ---------- */
+let progReady=false,progBase=null,progTimer=null,progBusy=false,progDirty=false;
+const nowT=()=>new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+function mergeChap(l,r){if(!l)return r;if(!r)return l;const newer=(+r.ts||0)>(+l.ts||0)?r:l,older=newer===r?l:r;
+  const o={ts:Math.max(+l.ts||0,+r.ts||0),read:!!(l.read||r.read),q:null,lab:null};
+  const ql=l.q&&l.q.att?l.q.att.length:0,qr=r.q&&r.q.att?r.q.att.length:0;
+  o.q=ql>qr?l.q:qr>ql?r.q:(newer.q||older.q||null);
+  const sl=!!(l.lab&&l.lab.sub),sr=!!(r.lab&&r.lab.sub);
+  o.lab=sl&&!sr?l.lab:sr&&!sl?r.lab:(newer.lab||older.lab||null);
+  return o}
+function mergeProgress(id,remoteCh){let changed=false;const s=DB.students[id]||(DB.students[id]={ch:{},made:Date.now()});s.ch=s.ch||{};
+  CHS.forEach(c=>{const r=remoteCh&&remoteCh[c];if(!r)return;const l=s.ch[c];const m=mergeChap(l,r);if(JSON.stringify(m)!==JSON.stringify(l)){s.ch[c]=m;changed=true}});
+  if(changed)store('bd3-db',DB);return changed}
+const progCall=async(fn,body)=>{let r;try{r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:sbHead(),body:JSON.stringify(body),keepalive:JSON.stringify(body).length<60000})}catch(e){return{net:true}}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===404||(j&&j.code==='PGRST202'))return{nofn:true};return r.ok?{j}:{err:(j&&j.message)||('오류 '+r.status)}};
+function schedPush(){if(!SB_OK||!progReady||S.role!=='student'||!activeId)return;progDirty=true;clearTimeout(progTimer);progTimer=setTimeout(pushProgress,1500)}
+async function pushProgress(retry){if(progBusy){progTimer=setTimeout(pushProgress,1000);return}if(!progReady||!activeId||!progDirty)return;
+  const id=activeId,data=backupObj().ch;progBusy=true;progDirty=false;
+  const r=await progCall('save_progress',{p_no:id,p_data:data,p_base:progBase});progBusy=false;
+  if(activeId!==id)return;
+  if(r.nofn){setNote('서버 자동 저장 함수가 없어요(선생님께 알려 주세요)');return}
+  if(r.net||r.err||!r.j){progDirty=true;setNote('서버 자동 저장 실패 · 잠시 후 다시 시도해요');clearTimeout(progTimer);progTimer=setTimeout(pushProgress,15000);return}
+  const j=r.j;
+  if(j.conflict){progBase=j.at;const ch=parseBackup(JSON.stringify({app:'bd3',kind:'student-backup',id,ch:j.data||{}}));if(!ch.err)mergeProgress(id,ch.ch);progDirty=true;if(!retry)return pushProgress(true);setNote('다른 컴퓨터의 기록과 합치는 중…');return}
+  progBase=j.at;setNote('서버에 자동 저장됨 ('+nowT()+')')}
+window.addEventListener('pagehide',()=>{if(progDirty&&progReady&&activeId&&S.role==='student')pushProgress()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&progDirty&&progReady&&activeId&&S.role==='student')pushProgress()});
+async function loadHistory(id){
+  progReady=false;progBase=null;progDirty=false;clearTimeout(progTimer);
+  if(!SB_OK)return;setNote('서버에서 내 기록을 불러오는 중…');
+  let msg='';
+  try{
+    const pr=await progCall('load_progress',{p_no:id});
+    if(pr.nofn)throw new Error('서버에 새 SQL(자동 저장)이 아직 적용되지 않았어요. 선생님께 알려 주세요.');
+    if(pr.net)throw new Error('서버에 연결할 수 없어 이 브라우저의 기록만 보여요.');
+    if(pr.err)throw new Error('서버 기록을 불러오지 못했어요.');
+    if(activeId!==id)return;
+    let added=false;const d=pr.j;
+    if(d&&d.data&&typeof d.data==='object'){progBase=d.at||null;const pp=parseBackup(JSON.stringify({app:'bd3',kind:'student-backup',id,ch:d.data}));if(!pp.err&&mergeProgress(id,pp.ch))added=true}
+    // 이전에 제출만 해 둔 기록(자동 저장 이전)도 합치기
+    const hr=await progCall('student_history',{p_no:id});
+    if(hr.j&&Array.isArray(hr.j)){const by={};
+      hr.j.forEach(x=>{const a=x&&x.answers;if(!a||typeof a!=='object'||!CHS.includes(a.ch))return;(by[a.ch]=by[a.ch]||[]).push(x)});
+      CHS.forEach(ch=>{const L=by[ch];if(!L)return;const c=rec(ch);
+        const quiz=L.filter(x=>x.answers.kind==='quiz').sort((p,q)=>String(p.submitted_at).localeCompare(String(q.submitted_at)));
+        const labs=L.filter(x=>x.answers.kind==='lab'&&x.answers.sub&&typeof x.answers.sub==='object').sort((p,q)=>String(p.submitted_at).localeCompare(String(q.submitted_at)));
+        if(!c.read){c.read=true;added=true}
+        const Q=qs_(ch);
+        if(quiz.length>Q.att.length){Q.att=quiz.map(x=>{const a={};CH[ch].qs.forEach(q=>{const it=x.answers.items&&x.answers.items[q.id];if(it&&Number.isInteger(it.choice)&&it.choice>=1&&it.choice<=q.o.length)a[q.id]=it.choice-1});return{a}});Q.a={...Q.att[Q.att.length-1].a};Q.mode='result';added=true}
+        if(labs.length&&!(c.lab&&c.lab.sub)){c.lab={sub:JSON.parse(JSON.stringify(labs[labs.length-1].answers.sub)),imp:1};added=true}
+        c.ts=Math.max(+c.ts||0,Date.parse(L[L.length-1].submitted_at)||0)})}
+    if(added)store('bd3-db',DB);
+    progReady=true;progDirty=true;await pushProgress();
+    msg=document.getElementById('idnote')&&histNote.indexOf('저장')>-1?histNote:'서버에 자동 저장됨 ('+nowT()+')';if(added)msg='서버에 저장된 내 기록을 불러왔어요 · '+msg}
+  catch(e){msg=e.message}
+  setNote(msg);if(activeId===id&&!route&&S.role==='student')home($('#app'))}
+async function sbDelete(no){let r;try{r=await fetch(`${SB_URL}/rest/v1/rpc/teacher_delete`,{method:'POST',headers:sbHead(),body:JSON.stringify({p_pass:tPw,p_no:String(no)})})}catch(e){return{err:'서버에 연결할 수 없어요.'}}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(r.status===404||(j&&j.code==='PGRST202'))return{err:'서버에 teacher_delete 함수가 아직 없어요. 새 SQL(전체설정)을 실행해 주세요.'};
+  if(!r.ok||!j)return{err:(j&&j.message)||('삭제하지 못했어요 ('+r.status+')')};
+  if(!j.ok)return{err:j.reason==='locked'?'비밀번호를 여러 번 틀려 잠시 잠겼어요.':'서버가 교사용 비밀번호를 인정하지 않았어요.'};
+  return{n:j.deleted|0}}
+async function sbLoad(){if(sbT.busy)return;sbT.busy=true;sbT.err='';drawSrv();
+  try{let r;try{r=await fetch(`${SB_URL}/rest/v1/rpc/teacher_results`,{method:'POST',headers:sbHead(),body:JSON.stringify({p_pass:tPw})})}catch(e){throw new Error('서버에 연결할 수 없어요.')}
+    let j=null;try{j=await r.json()}catch(e){}
+    if(r.status===404||(j&&j.code==='PGRST202'))throw new Error('서버에 teacher_results 함수가 아직 없어요. SQL(교사 조회 함수)을 실행했는지 확인해 주세요.');
+    if(!r.ok||!j||typeof j!=='object')throw new Error((j&&j.message)||('불러오지 못했어요 ('+r.status+')'));
+    if(!j.ok)throw new Error(j.reason==='locked'?'비밀번호를 여러 번 틀려 잠시 잠겼어요. 10분 뒤에 다시 시도해 주세요.':'서버가 교사용 비밀번호를 인정하지 않았어요. SQL 안의 비밀번호 해시가 이 파일과 같은지 확인해 주세요.');
+    const arr=Array.isArray(j.rows)?j.rows:[];
+    sbT.rows=arr.filter(x=>x&&typeof x==='object'&&typeof x.student_number==='string').map(x=>({id:x.id,no:x.student_number.slice(0,12),sec:String(x.lesson_section||'').slice(0,40),act:String(x.activity_name||'').slice(0,80),ans:x.answers&&typeof x.answers==='object'?x.answers:{},score:Math.max(0,+x.score||0),total:Math.max(0,+x.total_questions||0),at:x.submitted_at}));
+    sbT.at=new Date();
+    sbT.note='';
+    try{const r2=await fetch(`${SB_URL}/rest/v1/rpc/teacher_progress`,{method:'POST',headers:sbHead(),body:JSON.stringify({p_pass:tPw})});const j2=await r2.json();
+      if(r2.status===404||(j2&&j2.code==='PGRST202'))sbT.note='서버에 teacher_progress 함수가 없어요. 새 SQL(전체설정)을 실행해야 제출 전 학습 기록까지 보여요.';
+      else if(!r2.ok||!j2||!j2.ok)sbT.note='학생 자동 저장 기록을 불러오지 못했어요: '+((j2&&(j2.message||j2.reason))||r2.status);
+      if(r2.ok&&j2&&j2.ok&&Array.isArray(j2.rows)){sbT.note='자동 저장 기록 '+j2.rows.length+'명분을 불러왔어요.';Object.keys(SRVP).forEach(k=>delete SRVP[k]);j2.rows.forEach(x=>{if(!x||typeof x.student_number!=='string'||!/^[0-9]{4}$/.test(x.student_number))return;const pp=parseBackup(JSON.stringify({app:'bd3',kind:'student-backup',id:x.student_number,ch:x.data||{}}));if(!pp.err)SRVP[x.student_number]=pp.ch})}}catch(e){sbT.note='학생 자동 저장 기록을 불러오지 못했어요: '+e.message}}
+  catch(e){sbT.err=e.message}
+  sbT.busy=false;drawSrv();teacherList()}
+const secKey=sec=>{const m=/^(2-[123])/.exec(sec||'');return m?m[1]:'?'};
+const isQuiz=r=>r.total>0&&/^확인 문제/.test(r.act);
+function srvAgg(rows){const by={};rows.forEach(r=>{const o=by[r.no]||(by[r.no]={no:r.no,rows:[],q:{}});o.rows.push(r);if(isQuiz(r)){(o.q[secKey(r.sec)]=o.q[secKey(r.sec)]||[]).push(r)}});
+  Object.values(by).forEach(o=>{o.rows.sort((a,b)=>String(b.at).localeCompare(String(a.at)));let fs=0,ft=0,ls=0,lt=0;
+    Object.keys(o.q).forEach(k=>{const a=o.q[k].slice().sort((x,y)=>String(x.at).localeCompare(String(y.at)));o.q[k]={first:a[0],last:a[a.length-1]};fs+=a[0].score;ft+=a[0].total;ls+=a[a.length-1].score;lt+=a[a.length-1].total});
+    o.fp=ft?Math.round(fs/ft*100):null;o.lp=lt?Math.round(ls/lt*100):null;o.ls=ls;o.lt=lt});
+  return Object.values(by).sort((a,b)=>a.no.localeCompare(b.no,'ko'))}
+function kvText(v,d){if(v===null||v===undefined)return'';if(typeof v!=='object')return String(v);if(d>2)return'…';return Object.keys(v).slice(0,14).map(k=>{const x=v[k];return `${k}: ${typeof x==='object'&&x!==null?'{'+kvText(x,d+1)+'}':String(x)}`}).join(', ')}
+function srvDetail(r){const when=r.at?new Date(r.at).toLocaleString('ko-KR'):'-';
+  if(isQuiz(r)){const it=(r.ans&&r.ans.items&&typeof r.ans.items==='object')?r.ans.items:{};const marks=Object.keys(it).slice(0,30).map((k,i)=>{const x=it[k]||{};return `${i+1}번 ${x.correct?'○':'×'}(${x.choice==null?'무응답':esc(x.choice)}번)`}).join(' ');
+    return`<li>${esc(when)} · ${esc(r.sec)} · ${esc(r.act)} · <b>${r.score}/${r.total}</b> (${Math.round(r.score/r.total*100)}%)<div class="sm">${marks}</div></li>`}
+  const sub=r.ans&&r.ans.sub;return`<li>${esc(when)} · ${esc(r.sec)} · ${esc(r.act)}<div class="sm">${esc(kvText(sub,0).slice(0,700))}</div></li>`}
+function srvPanel(){return`<section class="sec" id="srvsec"><h2>서버에 제출된 결과 (학생별 정답률)</h2><div id="srvres"></div></section>`}
+function drawSrv(){const h=$('#srvres');if(!h)return;
+  if(!SB_OK){h.innerHTML='<p class="bad">서버가 아직 연결되지 않았어요. index.html 맨 위의 SUPABASE_URL에 Project URL을 넣어 주세요.</p>';return}
+  const rows=sbT.rows;
+  let body='';
+  if(sbT.busy&&!rows)body='<p class="sm">불러오는 중…</p>';
+  else if(sbT.err&&!rows)body=`<p class="bad" role="alert">${esc(sbT.err)}</p>`;
+  else if(rows){if(!rows.length)body='<p class="sm">불러온 제출 결과가 0건이에요. 아직 제출이 없거나, 서버 함수가 정상이라면 학생이 아직 아무도 제출하지 않은 상태예요.</p>';
+    else{const ag=srvAgg(rows),qs=ag.filter(a=>a.lt>0),all=qs.reduce((a,x)=>[a[0]+x.ls,a[1]+x.lt],[0,0]);
+      const per=['2-1','2-2','2-3'].map(k=>{let s=0,t=0;ag.forEach(a=>{const q=a.q[k];if(q){s+=q.last.score;t+=q.last.total}});return`<div class="tile"><div class="v">${t?Math.round(s/t*100)+'%':'-'}</div><div class="k">${k} 최근 정답률</div></div>`}).join('');
+      body=`<div class="tiles"><div class="tile"><div class="v">${rows.length}</div><div class="k">제출 기록(건)</div></div><div class="tile"><div class="v">${ag.length}</div><div class="k">제출한 학생</div></div><div class="tile"><div class="v">${all[1]?Math.round(all[0]/all[1]*100)+'%':'-'}</div><div class="k">전체 정답률(단원별 최근 제출)</div></div>${per}</div>
+<div class="tw"><table class="tt"><thead><tr><th>학생 번호</th><th>제출(건)</th><th>정답률(최근)</th><th>정답률(첫 제출)</th><th>2-1</th><th>2-2</th><th>2-3</th><th>최근 제출</th><th>서버 삭제</th></tr></thead><tbody>${ag.map(a=>`<tr><td class="l"><b>${esc(a.no)}</b></td><td>${a.rows.length}</td><td>${a.lp===null?'-':`<b>${a.lp}%</b>`}</td><td>${a.fp===null?'-':a.fp+'%'}</td>${['2-1','2-2','2-3'].map(k=>`<td>${a.q[k]?`${a.q[k].last.score}/${a.q[k].last.total}`:'-'}</td>`).join('')}<td class="sm">${a.rows[0].at?new Date(a.rows[0].at).toLocaleString('ko-KR'):'-'}</td><td><button type="button" class="btn small" data-act="sdel" data-arg="${esc(a.no)}">${sbT.arm===a.no?`정말 삭제 (${a.rows.length}건)`:'삭제'}</button></td></tr>`).join('')}</tbody></table></div>
+<p class="sm">정답률(최근)은 단원별로 가장 최근에 제출한 확인 문제 점수의 합계, 정답률(첫 제출)은 단원별 첫 제출 점수의 합계예요. 실습 제출은 정답률에 넣지 않아요.</p>
+${ag.map(a=>`<details><summary><b>${esc(a.no)}</b> · 제출 ${a.rows.length}건 상세</summary><ul class="fbk">${a.rows.slice(0,60).map(srvDetail).join('')}</ul></details>`).join('')}`}}
+  h.innerHTML=`<div class="row"><button type="button" class="btn small primary" data-act="sbref">${sbT.busy?'불러오는 중…':'새로고침'}</button><span class="sm" role="status">${sbT.at?'마지막 새로고침 '+sbT.at.toLocaleTimeString('ko-KR'):''}</span></div>${sbT.err&&rows?`<p class="bad" role="alert">${esc(sbT.err)}</p>`:''}${sbT.msg?`<p class="good" role="status">${esc(sbT.msg)}</p>`:''}${sbT.note?`<p class="sm" role="status">${esc(sbT.note)}</p>`:''}`+body}
+/* ---------- 학습 번호 ---------- */
+function checkNo(raw){const v=String(raw||'').trim().replace(/\s+/g,'');if(!v)return{err:'반 번호와 출석 번호를 붙여서 입력해 주세요. 예: 3반 7번 → 0307'};if(!/^[0-9]{4}$/.test(v))return{err:'숫자 4자리로 입력해 주세요. 반 2자리 + 번호 2자리를 붙여 써요. 예: 3반 7번 → 0307, 12반 25번 → 1225 (이름은 쓰지 마세요)'};return{id:v}}
+/* ---------- 교사용 비밀번호 (SHA-256 해시만 저장, 메모리에만 인증 상태 유지) ---------- */
+const TSALT='bd3-t1',THASH='a7053db5ae22ca57e4588fa26b391d2f9afd5e0ef9bab5ffb780619f8d9ace68';
+function sha256(str){const u=unescape(encodeURIComponent(str)),K=[],H=[];let b=u.length*8;
+  const R=(x,n)=>(x>>>n)|(x<<(32-n));let p=0;const isP=n=>{for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+  for(let c=2;p<64;c++)if(isP(c)){K[p]=(Math.pow(c,1/3)%1*4294967296)|0;if(p<8)H[p]=(Math.pow(c,1/2)%1*4294967296)|0;p++}
+  const w=[];for(let i=0;i<u.length;i++)w[i>>2]|=u.charCodeAt(i)<<(24-(i%4)*8);
+  w[b>>5]|=0x80<<(24-b%32);w[(((b+64)>>9)<<4)+15]=b;
+  for(let o=0;o<w.length;o+=16){const a=H.slice(0),x=[];
+    for(let i=0;i<64;i++){if(i<16)x[i]=w[o+i]|0;else{const g=x[i-15],d=x[i-2];x[i]=(x[i-16]+(R(g,7)^R(g,18)^(g>>>3))+x[i-7]+(R(d,17)^R(d,19)^(d>>>10)))|0}
+      const t1=(a[7]+(R(a[4],6)^R(a[4],11)^R(a[4],25))+((a[4]&a[5])^(~a[4]&a[6]))+K[i]+x[i])|0,t2=((R(a[0],2)^R(a[0],13)^R(a[0],22))+((a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2])))|0;
+      a.pop();a.unshift((t1+t2)|0);a[4]=(a[4]+t1)|0}
+    for(let i=0;i<8;i++)H[i]=(H[i]+a[i])|0}
+  return H.map(v=>('00000000'+(v>>>0).toString(16)).slice(-8)).join('')}
+let tAuth=false,tFail=0,tLock=0,tPw='';
+function tryTeacher(pw){if(Date.now()<tLock)return{err:`잠시 후 다시 시도해 주세요. (${Math.ceil((tLock-Date.now())/1000)}초)`};
+  if(!pw)return{err:'교사용 비밀번호를 입력해 주세요.'};
+  if(sha256(TSALT+pw)===THASH){tAuth=true;tPw=pw;tFail=0;return{ok:1}}
+  tFail++;if(tFail>=5){tLock=Date.now()+30000;tFail=0;return{err:'5번 틀렸어요. 30초 뒤에 다시 시도해 주세요.'}}
+  return{err:`비밀번호가 맞지 않아요. (${tFail}/5)`}}
+function gate(app){
+  app.innerHTML=`<div class="home"><p class="crumb">고등학교 정보 · Ⅱ. 데이터</p><h1 id="ttl" tabindex="-1">2. 빅데이터</h1>
+<p><b>익명 번호</b>(반 2자리 + 번호 2자리)를 입력하고 시작해요. 번호는 꼭 적어 두세요. 제출한 결과는 선생님이 서버에서 볼 수 있어요.</p>
+
+<div id="gform"><label for="sidin"><b>익명 번호</b> <span class="sm">반(2자리)+번호(2자리)를 붙여 써요. 예: 3반 7번 → 0307 (앞의 0도 꼭 써요. 이름은 쓰지 마세요)</span></label>
+<div class="row"><input id="sidin" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="0307" style="min-height:44px;width:12em" aria-describedby="sidmsg" aria-invalid="false"><button type="button" class="btn primary" id="sidgo">학습 시작</button><button type="button" class="btn" id="tgo">교사용</button></div>
+<p id="sidmsg" class="bad" role="alert"></p>
+<div id="tpw" hidden><label for="tpwin"><b>교사용 비밀번호</b></label><div class="row"><input id="tpwin" type="password" autocomplete="off" style="min-height:44px;width:12em" aria-describedby="tpwmsg"><button type="button" class="btn primary" id="tpwgo">교사용 열기</button><button type="button" class="btn ghost" id="tpwx">취소</button></div><p id="tpwmsg" class="bad" role="alert"></p></div></div></div>`;
+  const inp=$('#sidin',app),msg=$('#sidmsg',app);
+  const show=s=>{msg.textContent=s;inp.setAttribute('aria-invalid',s?'true':'false')};
+  const go=()=>{const r=checkNo(inp.value);if(r.err){show(r.err);inp.focus();return}show('');ACT.setid(r.id)};
+  $('#sidgo',app).addEventListener('click',go);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+  inp.addEventListener('input',()=>show(''));
+  const tp=$('#tpw',app),ti=$('#tpwin',app),tm=$('#tpwmsg',app);
+  $('#tgo',app).addEventListener('click',()=>{tp.hidden=false;ti.focus()});
+  $('#tpwx',app).addEventListener('click',()=>{tp.hidden=true;ti.value='';tm.textContent=''});
+  const tgo=()=>{const r=tryTeacher(ti.value);ti.value='';if(r.err){tm.textContent=r.err;ti.focus();return}ACT.role('teacher')};
+  $('#tpwgo',app).addEventListener('click',tgo);
+  ti.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tgo()}});
+}
+let histNote='';
+const idBar=()=>activeId?`<div class="idbar" role="status">학습 번호 <b>${esc(activeId)}</b> <span class="sm" id="idnote">${histNote?'· '+esc(histNote):''}</span></div>`:'';
+const setNote=t=>{histNote=t;const e=$('#idnote');if(e)e.textContent=t?'· '+t:''};
+/* ---------- 교사용 첫 화면: 학생 검색·목록 ---------- */
+let TQ='',delArm='';
+const marks=(p)=>`<span class="mk ${p.read?'on':''}" title="개념 읽기 확인">읽기${p.read?'✓':'–'}</span><span class="mk ${p.lab?'on':''}" title="실습 제출">${p.lab?'실습✓':'실습 미제출'}</span><span class="mk ${p.quiz?'on':''}" title="확인 문제 제출">문제${p.quiz?'✓':'–'}</span>`;
+const qz=r=>{let c=0,t=0,n=0;CHS.forEach(ch=>{const x=r.ch[ch];if(x&&x.att.length){c+=score(ch,x.att[x.att.length-1]);t+=CH[ch].qs.length;n++}});return t?{p:Math.round(c/t*100),n}:null};
+const qzCell=r=>{const q=qz(r);return q?`<b>${q.p}%</b> <span class="mark ${gcls(q.p)}">${q.p>=80?'도달':q.p>=50?'부분 도달':'미도달'}</span><div class="sm">최근 시도 · ${q.n}개 단원</div>`:'<span class="sm">문제 미제출</span>'};
+function importBox(){return`<section class="sec"><h2>학생 답안 파일 가져오기</h2>
+<p>학생이 [내 기록 백업]으로 받은 JSON 파일을 여러 개 한꺼번에 골라 가져와요. <b>제출한 실습, 확인 문제 결과, 읽기 확인만</b> 반영하고 <b>작성 중인 답안은 반영하지 않아요</b>. 이 브라우저가 서버처럼 자동으로 모아 주지는 않아요. 파일은 학생이 직접 전달해야 해요.</p>
+<div class="row"><label for="tfile" class="btn primary">학생 답안 파일 가져오기</label><input type="file" id="tfile" multiple accept=".json,application/json" style="max-width:100%"></div>
+<div id="tstatus" class="sm" role="status" aria-live="polite"></div></section>`}
+function bindImport(app){const f=$('#tfile',app);if(!f)return;f.addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';const out=[];let ok=0;
+  for(const file of files){let r;try{r=importTeacher(await file.text())}catch(er){r={kind:'invalid',msg:'파일을 읽을 수 없어요.'}}const nm=esc(file.name);
+    if(r.kind==='invalid')out.push(`<li class="bad"><b>${nm}</b>: 가져오지 않았어요(잘못된 파일). ${esc(r.msg)}</li>`);
+    else if(r.kind==='empty')out.push(`<li class="bad"><b>${nm}</b>: 번호 ${esc(r.id)} 파일이지만 제출된 답안이 없어요.${r.draft?` 작성 중인 답안 ${r.draft}건은 집계하지 않았어요.`:''}</li>`);
+    else if(r.kind==='dup')out.push(`<li><b>${nm}</b>: 중복 — 번호 ${esc(r.id)}의 같은 기록이 이미 있어 건너뛰었어요.</li>`);
+    else if(r.kind==='older')out.push(`<li><b>${nm}</b>: 중복 — 번호 ${esc(r.id)}의 더 최근 기록이 이미 있어 건너뛰었어요.</li>`);
+    else{ok++;out.push(`<li class="good"><b>${nm}</b>: 번호 ${esc(r.id)} 가져옴 (새 단원 ${r.added} · 갱신 ${r.upd}${r.dup||r.old?` · 중복으로 건너뜀 ${r.dup+r.old}`:''}${r.draft?` · 작성 중 답안 ${r.draft}건 제외`:''}).</li>`)}}
+  saveT();$('#tstatus',app).innerHTML=`<ul>${out.join('')||'<li>선택한 파일이 없어요.</li>'}</ul><p>파일 ${files.length}개 중 ${ok}개를 반영했어요. 현재 학생 ${tCount()}명.</p>`;teacherList()})}
+function teacherList(){const host=$('#tlist');if(!host)return;const q=TQ.trim().toLowerCase(),all=allRows(),rows=all.filter(r=>!q||r.id.toLowerCase().includes(q));
+  if(!all.length){host.innerHTML='<p class="sm">아직 학생 기록이 없어요. 학생이 학습하면 서버에서 불러와 여기에 나타나요.</p>';return}
+  if(!rows.length){host.innerHTML=`<p class="sm">"${esc(TQ)}" 번호의 학생이 없어요. 전체 ${all.length}명 중 일치하는 번호가 없어요.</p>`;return}
+  host.innerHTML=`<p class="sm">${rows.length}명 표시 (전체 ${all.length}명) · 진행률은 개념 읽기 확인·실습 제출·확인 문제 제출을 한 항목씩 센 값이고, 확인 문제 성취도는 정답률로 따로 보여요. 화면을 열기만 한 것은 완료가 아니에요.</p><div class="tw"><table class="tt"><thead><tr><th>학습 번호</th><th>진행률(완료 항목)</th><th>확인 문제 성취도</th>${CHS.map(c=>`<th>${CH[c].no}</th>`).join('')}<th>자세히</th><th>삭제</th></tr></thead><tbody>${rows.map(r=>{const n=progN(r.ch);return`<tr><td class="l"><b>${esc(r.id)}</b>${r.sample?' <span class="badge">예시</span>':''}</td><td><b>${n}/${ptot()}</b><div class="bars"><div class="bar"><div class="tr"><i style="width:${pct(n,ptot())}%"></i></div></div></div></td><td>${qzCell(r)}</td>${CHS.map(c=>{const x=r.ch[c],L=x&&x.att.length?x.att[x.att.length-1]:null;return`<td class="l">${marks(prog(r.ch,c))}${L?` <span class="sm">점수 ${score(c,L)}/${CH[c].qs.length}</span>`:''}</td>`}).join('')}<td><button type="button" class="btn small" data-act="stu" data-arg="${esc(r.id)}">보기</button></td><td><button type="button" class="btn small" data-act="del" data-arg="${esc(r.id)}">${delArm===r.id?'정말 삭제':'삭제'}</button></td></tr>`}).join('')}</tbody></table></div>`}
+function teacherHome(app){
+  app.innerHTML=`<div class="home"><div><p class="crumb">고등학교 정보 · Ⅱ. 데이터</p><h1 id="ttl" tabindex="-1">2. 빅데이터 · 교사용</h1></div><div class="row"><button type="button" class="link" data-act="first">첫 화면으로 돌아가기</button></div>
+<ol class="pipe">${CHS.map(c=>`<li data-ch="${c}"><button type="button" class="stage" data-act="open" data-arg="${c}"><span class="no">${CH[c].no}</span><span><span class="nm">${CH[c].t}</span><br><span class="pg">단원 분석 보기</span></span></button></li>`).join('')}</ol>
+<section class="sec"><h2>학생 번호 검색</h2><div class="row"><label for="tq"><b>학습 번호</b></label><input id="tq" type="search" value="${esc(TQ)}" placeholder="번호 일부를 입력" style="min-height:44px;width:14em" autocomplete="off"></div><div id="tlist" aria-live="polite"></div></section>${srvPanel()}</div>`;
+  teacherList();drawSrv();if(!sbT.rows&&!sbT.busy)sbLoad()}
+function studentDetail(app,id){
+  const r=allRows().find(x=>x.id===id);
+  if(!r){app.innerHTML=`<div class="home"><h1 id="ttl" tabindex="-1">학생 기록 없음</h1><p>"${esc(id)}" 번호의 기록이 없어요.</p><div class="row"><button type="button" class="link" data-act="home">← 학생 목록</button></div></div>`;return}
+  const n=progN(r.ch);
+  const chap=CHS.map(ch=>{const D=CH[ch],c=r.ch[ch],p=prog(r.ch,ch),N=D.qs.length;
+    if(!c)return`<section class="sec" data-ch="${ch}"><h2>${D.no} ${D.t}</h2><p><span class="mark no">실습 미제출</span> <span class="sm">이 단원의 기록이 없어요.</span></p></section>`;
+    const first=c.att[0],last=c.att[c.att.length-1],fs=first?score(ch,first):null,ls=last?score(ch,last):null;
+    const goals=D.goals.map((g,i)=>{const idx=D.qs.map((q,k)=>q.g===g.id?k:-1).filter(k=>k>=0),v=last?pct(idx.filter(k=>last.a[D.qs[k].id]===D.qs[k].a).length,idx.length):null;return`<li>목표 ${i+1}: ${v===null?'기록 없음':`<span class="mark ${gcls(v)}">${v>=80?'도달':v>=50?'부분 도달':'미도달'}</span> ${v}%`}</li>`}).join('');
+    const hints=Object.keys(c.h||{}).filter(k=>c.h[k]).length;
+    return`<section class="sec" data-ch="${ch}"><h2>${D.no} ${D.t}</h2><p>${marks(p)}</p>
+<h3>확인 문제</h3>${last?`<div class="tiles"><div class="tile"><div class="v">${fs}/${N}</div><div class="k">첫 시도</div></div><div class="tile"><div class="v">${c.att.length>1?ls+'/'+N:'재도전 없음'}</div><div class="k">재도전(최근)</div></div><div class="tile"><div class="v">${hints}문항</div><div class="k">힌트 사용</div></div></div><ul class="fbk">${goals}</ul><p class="sm">점수와 목표별 성취는 진행률과 별도예요.</p>`:'<p class="sm">확인 문제를 제출하지 않았어요.</p>'}
+${c.t.trim()?`<p><b>서술 답변</b> <span class="mark mid">확인 필요</span> <span class="sm">자기 점검 ${c.chk.filter(Boolean).length}/${D.essay.criteria.length}</span></p><p>${esc(c.t)}</p>`:''}
+<h3>실습 제출본</h3>${labDetail(ch,c.lab)}</section>`}).join('');
+  app.innerHTML=`<div class="home"><div class="topbar"><button type="button" class="link" data-act="home">← 학생 목록</button><button type="button" class="link" data-act="first">첫 화면으로 돌아가기</button><span class="pill">교사용</span></div><h1 id="ttl" tabindex="-1">학습 번호 ${esc(id)}</h1>
+<div class="tiles"><div class="tile"><div class="v">${n}/${ptot()}</div><div class="k">전체 진행률(완료 항목/전체 항목)</div></div><div class="tile"><div class="v">${(()=>{const q=qz(r);return q?q.p+'%':'-'})()}</div><div class="k">확인 문제 성취도(최근 정답률, 진행률과 별도)</div></div></div><div class="row"><button type="button" class="btn small" data-act="del" data-arg="${esc(id)}">${delArm===id?'정말 삭제 (되돌릴 수 없어요)':'이 학생 기록 삭제'}</button></div>${chap}</div>`}
+const refreshT=()=>{const p=parseRoute(route);if(p&&(p.st||p.ch))render();else teacherList()};
+function roleHTML(){return`<div class="role" role="group" aria-label="이용 대상"><button type="button" class="btn" data-act="role" data-arg="student" aria-pressed="${S.role==='student'}">학생용</button><button type="button" class="btn" data-act="role" data-arg="teacher" aria-pressed="${S.role==='teacher'}">교사용</button></div>`}
+
+function analyze(ch){
+  const D=CH[ch],N=D.qs.length,stu=[];
+  allRows().forEach(r=>{const rec=r.ch&&r.ch[ch];if(!rec||!(rec.read||rec.lab||(rec.att&&rec.att.length)||String(rec.t||'').trim()))return;const atts=Array.isArray(rec.att)?rec.att.filter(a=>a&&a.a):[];
+    const first=atts[0],last=atts[atts.length-1];
+    const fr=first?D.qs.map(q=>first.a[q.id]===q.a):null,lr=last?D.qs.map(q=>last.a[q.id]===q.a):null;
+    const goal={};D.goals.forEach(g=>{const idx=D.qs.map((q,i)=>q.g===g.id?i:-1).filter(i=>i>=0);goal[g.id]=lr?pct(idx.filter(i=>lr[i]).length,idx.length):null});
+    stu.push({id:r.id,sample:r.sample,rec,atts,first,last,fs:fr?fr.filter(Boolean).length:null,ls:lr?lr.filter(Boolean).length:null,fr,lr,goal,hints:Object.keys(rec.h||{}).filter(k=>rec.h[k]).length,text:String(rec.t||''),chk:Array.isArray(rec.chk)?rec.chk:[]})});
+  stu.sort((a,b)=>a.id.localeCompare(b.id,'ko'));
+  const withAtt=stu.filter(s=>s.first);
+  const qstat=D.qs.map((q,i)=>{const fw=withAtt.filter(s=>!s.fr[i]).length,lw=withAtt.filter(s=>!s.lr[i]).length,hist={};
+    withAtt.forEach(s=>{const v=s.first.a[q.id];if(v!==q.a&&v!==undefined)hist[v]=(hist[v]||0)+1});
+    const top=Object.entries(hist).sort((a,b)=>b[1]-a[1])[0];
+    const blank=withAtt.filter(s=>s.first.a[q.id]===undefined).length;
+    return{q,i,fw,lw,n:withAtt.length,top:top?{idx:+top[0],c:top[1]}:null,blank}});
+  return{stu,withAtt,qstat,N};
+}
+const levelOf=(s,N)=>{if(s.ls===null)return['no','기록 없음'];const p=s.ls/N;return p>=.8?['ok','도달']:p>=.5?['mid','부분 도달']:['no','미도달']};
+const gcls=p=>p===null?'':p>=80?'ok':p>=50?'mid':'no';
+function teacherView(app,ch){
+  curCh=ch;const D=CH[ch];
+  const link=D.goals.map(g=>{const qn=D.qs.map((q,i)=>q.g===g.id?`${i+1}번`:null).filter(Boolean),ess=D.essay.g===g.id;
+    return[`<b>${g.t}</b>`,g.secs.map(s=>REF[s]).join(', '),g.lab,qn.join(', ')+(ess?', 서술':'')]}).map(r=>r.map(c=>c));
+  app.innerHTML=shell(ch,'teacher')+`<nav class="tabs" aria-label="단원 바꾸기">${CHS.map(c=>`<button type="button" class="tab" data-act="tch" data-arg="${c}" ${c===ch?'aria-current="page"':''}>${CH[c].no} ${CH[c].t}</button>`).join('')}</nav>
+<main id="main">
+<section class="sec"><h2>학습목표와 활동·문항 연결</h2><p class="sm">관련 성취기준: ${D.std} · 교과서 ${D.pg}</p>
+${tbl(['학습목표','개념 읽기','실습','확인 문제'],link).replace(/<td>/g,'<td class="l">')}
+<details><summary>문항 정답·해설 보기 (교사용)</summary>${tbl(['번호','목표','문항','정답','해설'],D.qs.map((q,i)=>[i+1,q.g==='g1'?'목표 1':'목표 2',`<span class="q-sum">${q.q}</span>`,esc(q.o[q.a]),q.e]).concat([['서술','목표 2',`<span class="q-sum">${D.essay.prompt}</span>`,'자동 채점 없음','기준: '+D.essay.criteria.join(' / ')]])).replace(/<td>(?!\d)/g,'<td class="l">')}</details>
+<details><summary>이 단원에서 교과서와 다른 점</summary><ul>${D.notes.map(n=>`<li>${n}</li>`).join('')}</ul></details></section>
+<div id="tres"></div></main></div>`;
+  renderRes(app,ch);
+}
+function labDetail(ch,lab){if(!lab||!lab.sub)return'<p><span class="mark no">미제출</span> <span class="sm">이 학생은 실습을 제출하지 않았어요.</span></p>';const d=dirtyLab(ch,lab);
+  let body;try{body=labSummary(ch,lab.sub)}catch(e){body='<p class="sm">제출본을 표시할 수 없어요.</p>'}
+  return`<p><span class="mark ${d?'mid':'ok'}">${d?'학생은 수정 중 · 다시 제출 필요':'마지막 제출본'}</span> ${d?'<span class="sm">아래는 학생이 마지막으로 제출한 내용이에요.</span>':''}</p>`+body}
+function labSection(ch,A){
+  const sub=A.stu.filter(s=>s.rec.lab&&s.rec.lab.sub);
+  const pr={u1:PRED1,u2:PRED2,u3:PRED3}[ch],cnt={};sub.forEach(s=>{const p=s.rec.lab.sub.pred||'';cnt[p]=(cnt[p]||0)+1});
+  return`<section class="sec"><h2>실습 제출본: 예측·조건·결과·근거</h2><p class="sm">학생이 제출한 시점의 조건, 계산 결과, 쓴 글이에요. 제출한 학생 ${sub.length}명${sub.filter(s=>dirtyLab(ch,s.rec.lab)).length?` (그중 ${sub.filter(s=>dirtyLab(ch,s.rec.lab)).length}명은 수정 중이라 이전 제출본을 보여 줘요)`:''}. 서술 근거는 자동 채점하지 않아요.</p>
+${sub.length?`<p><b>예측 분포</b> ${Object.entries(pr).map(([k,v])=>`${esc(v)}: ${cnt[k]||0}명`).join(' · ')}${cnt['']?` · 예측 없음: ${cnt['']}명`:''}</p>`:''}
+${sub.map(s=>{const l=s.rec.lab,d=dirtyLab(ch,l);return`<details class="pane"><summary><b>${esc(s.id)}</b> <span class="mark ${d?'mid':'ok'}">${d?'수정 중 · 이전 제출본':'제출'}</span></summary>${labSummary(ch,l.sub)}</details>`}).join('')||'<p class="sm">제출된 실습이 없어요.</p>'}</section>`}
+function renderRes(app,ch){
+  const host=$('#tres',app),D=CH[ch],A=analyze(ch),N=A.N;
+  if(!A.stu.length){host.innerHTML=`<section class="sec"><h2>결과 분석</h2><p>이 단원의 결과가 아직 없어요. 학생이 이 브라우저에서 학습을 시작하면 여기에 결과가 나타나요.</p></section>`;return}
+  const w=A.withAtt,avgF=w.length?mean(w.map(s=>s.fs)):NaN,avgL=w.length?mean(w.map(s=>s.ls)):NaN,retry=w.filter(s=>s.atts.length>1).length;
+  const needs=A.stu.filter(s=>s.text.trim()&&!T.chk[s.id+'|'+ch]).length;
+  const goalAvg=D.goals.map(g=>{const v=w.map(s=>s.goal[g.id]).filter(x=>x!==null);return{g,v:v.length?Math.round(mean(v)):null}});
+  const lv={ok:0,mid:0,no:0};w.forEach(s=>lv[levelOf(s,N)[0]]++);
+  host.innerHTML=`<section class="sec"><h2>결과 분석</h2>
+<div class="tiles"><div class="tile"><div class="v">${A.stu.length}명</div><div class="k">이 단원 기록이 있는 학생</div></div><div class="tile"><div class="v">${f1(avgF)}/${N}</div><div class="k">첫 시도 평균</div></div><div class="tile"><div class="v">${f1(avgL)}/${N}</div><div class="k">최근 시도 평균</div></div><div class="tile"><div class="v">${retry}명</div><div class="k">재도전한 학생</div></div><div class="tile"><div class="v">${needs}건</div><div class="k">서술 확인 필요</div></div></div>
+<h3>목표별 최근 정답률(평균)</h3><div class="bars">${goalAvg.map(({g,v},i)=>`<div class="bar"><span>목표 ${i+1}</span><div class="tr"><i class="${i?'g2':''}" style="width:${v||0}%"></i></div><b>${v===null?'-':v+'%'}</b></div>`).join('')}</div>
+<p class="sm">성취 수준은 최근 시도의 정답 비율로 나눠요: 도달(80% 이상) ${lv.ok}명 · 부분 도달(50~79%) ${lv.mid}명 · 미도달(50% 미만) ${lv.no}명</p></section>
+<section class="sec"><h2>학생별 성취도</h2><div class="tw"><table class="tt"><thead><tr><th>익명 코드</th><th>첫 시도</th><th>최근 시도</th><th>시도 횟수</th><th>힌트 연 문항</th>${D.goals.map((g,i)=>`<th>목표 ${i+1}</th>`).join('')}<th>성취 수준</th><th>서술</th></tr></thead><tbody>${A.stu.map(s=>{const l=levelOf(s,N),done=T.chk[s.id+'|'+ch];return`<tr><td class="l">${esc(s.id)}${s.sample?' <span class="badge">예시</span>':''}</td><td>${s.fs===null?'-':s.fs+'/'+N}</td><td>${s.ls===null?'-':s.ls+'/'+N}</td><td>${s.atts.length}</td><td>${s.hints}</td>${D.goals.map(g=>`<td>${s.goal[g.id]===null?'-':`<span class="mark ${gcls(s.goal[g.id])}">${s.goal[g.id]}%</span>`}</td>`).join('')}<td><span class="mark ${l[0]}">${l[1]}</span></td><td>${s.text.trim()?`<span class="mark ${done?'ok':'mid'}">${done?'확인 완료':'확인 필요'}</span>`:'<span class="sm">미작성</span>'}</td></tr>`}).join('')}</tbody></table></div></section>
+<section class="sec"><h2>자주 나온 오답</h2><p class="sm">첫 시도에서 많이 틀린 문항 순서예요. "최근 오답"은 재도전 뒤에도 남은 오답이에요.</p>
+<div class="tw"><table class="tt"><thead><tr><th>문항</th><th>첫 시도 오답</th><th>최근 오답</th><th>가장 많이 고른 오답</th><th>오개념 짚기</th><th>다시 읽을 개념</th></tr></thead><tbody>${[...A.qstat].sort((a,b)=>b.fw-a.fw||b.lw-a.lw).map(s=>`<tr><td class="l"><b>${s.i+1}번</b> <span class="q-sum sm">${esc(s.q.q.length>60?s.q.q.slice(0,60)+'…':s.q.q)}</span></td><td>${s.fw}/${s.n}명 (${pct(s.fw,s.n)}%)</td><td>${s.lw}/${s.n}명 (${pct(s.lw,s.n)}%)</td><td class="l">${s.top?`${esc(s.q.o[s.top.idx])} (${s.top.c}명)`:s.blank?`비워 둠 ${s.blank}명`:'-'}</td><td class="l">${s.top&&s.q.w[s.top.idx]?s.q.w[s.top.idx]:'-'}</td><td class="l">${REF[s.q.ref]}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="sec"><h2>서술 답변 (확인 필요)</h2><p class="sm">서술 문항은 자동 채점하지 않아요. 읽어 보고 확인 완료로 표시하세요. 자기 점검은 학생이 스스로 체크한 기준 수예요.</p>
+${A.stu.filter(s=>s.text.trim()).map(s=>{const done=T.chk[s.id+'|'+ch];return`<div class="essayrow"><div class="row" style="margin:0"><b>${esc(s.id)}</b>${s.sample?'<span class="badge">예시</span>':''}<span class="mark ${done?'ok':'mid'}">${done?'확인 완료':'확인 필요'}</span><span class="sm">자기 점검 ${s.chk.filter(Boolean).length}/${D.essay.criteria.length}</span><button type="button" class="btn small" data-act="mark" data-arg="${esc(s.id)}">${done?'다시 확인 필요로':'확인 완료로 표시'}</button></div><p>${esc(s.text)}</p></div>`}).join('')||'<p>이 단원에서 서술 답변을 쓴 학생이 없어요.</p>'}</section>
+${labSection(ch,A)}`;
+}
+
+/* ===================== 첫 화면 ===================== */
+let bkPending=null,bkMsg='';
+function bkPanel(){if(!activeId)return'';
+  const pend=bkPending?`<div class="pane" role="alertdialog" aria-label="덮어쓰기 확인"><p><b>이 기기에 이미 ${esc(activeId)}번 기록이 있어요.</b> 백업 파일(${esc(bkPending.saved?bkPending.saved.slice(0,16).replace('T',' '):'저장 시각 모름')} 저장)로 덮어쓰면 지금 이 브라우저의 기록은 사라져요. 덮어쓸까요?</p><div class="row"><button type="button" class="btn primary" data-act="bkyes">백업 파일로 덮어쓰기</button><button type="button" class="btn" data-act="bkno">취소</button></div></div>`:'';
+  return`<section class="pane" aria-labelledby="bkh"><h2 id="bkh" style="font-size:1rem;margin:0 0 4px">내 기록 백업 · 복원</h2><p class="sm">기록은 이 브라우저에만 저장돼요. 다른 브라우저나 PC에서 이어 쓰려면 백업 파일을 받아 두었다가, 그곳에서 같은 번호로 들어와 복원해요. 백업에는 작성 중인 답안과 제출·채점 기록이 모두 들어가요.</p>
+<div class="row"><button type="button" class="btn" data-act="bkdl">내 기록 백업</button><label for="bkfile" class="btn">내 기록 복원</label><input type="file" id="bkfile" accept=".json,application/json" style="max-width:100%"></div>${pend}<p id="bkst" class="sm" role="status" aria-live="polite">${bkMsg}</p></section>`}
+function bindBk(app){const f=$('#bkfile',app);if(!f)return;f.addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  let txt='';try{txt=await file.text()}catch(er){bkMsg='파일을 읽을 수 없어요.';return home($('#app'))}
+  const p=parseBackup(txt);bkPending=null;
+  if(p.err)bkMsg=`<span class="bad">복원하지 않았어요. ${esc(p.err)}</span>`;
+  else if(p.id!==activeId)bkMsg=`<span class="bad">이 파일은 학습 번호 ${esc(p.id)}의 기록이에요. 지금 입력한 번호는 ${esc(activeId)}라서 복원하지 않았어요. 첫 화면으로 돌아가 번호 ${esc(p.id)}로 들어간 뒤 복원해 주세요.</span>`;
+  else if(!CHS.some(c=>hasAny(p.ch[c])))bkMsg='<span class="bad">이 파일에는 복원할 기록이 없어요.</span>';
+  else if(curHasData()){bkPending=p;bkMsg=''}
+  else{doRestore(p);return}
+  home($('#app'))})}
+function doRestore(p){DB.students[activeId]={ch:p.ch,made:Date.now()};saveDB();bkPending=null;
+  const n=CHS.filter(c=>hasAny(p.ch[c])).length;bkMsg=`<span class="good">복원했어요. 번호 ${esc(activeId)}의 기록 ${n}개 단원을 불러왔어요. 이어서 학습할 수 있어요.</span>`;home($('#app'))}
+function home(app){
+  if(S.role==='teacher'&&tAuth){teacherHome(app);return}
+  app.innerHTML=`<div class="home"><div><p class="crumb">고등학교 정보 · Ⅱ. 데이터</p><h1 id="ttl" tabindex="-1">2. 빅데이터</h1><p class="sm">챕터 목록</p></div>${idBar()}<div class="row"><button type="button" class="link" data-act="first">첫 화면으로 돌아가기</button></div>
+<ol class="pipe">${CHS.map(c=>`<li data-ch="${c}"><button type="button" class="stage" data-act="open" data-arg="${c}"><span class="no">${CH[c].no}</span><span><span class="nm">${CH[c].t}</span><br><span class="pg">교과서 ${CH[c].pg}</span></span></button></li>`).join('')}</ol></div>`;
+}
+
+/* ===================== 라우터와 이벤트 ===================== */
+const hashRoute=()=>{try{return decodeURIComponent(location.hash.replace(/^#/,''))}catch(e){return''}};
+function parseRoute(r){const m=/^(u[123])-(read|lab|quiz|sum|teacher)$/.exec(r);if(m)return{ch:m[1],tab:m[2]};const s=/^st-([A-Za-z0-9가-힣_-]{1,12})$/.exec(r);return s?{st:s[1],tab:'teacher'}:null}
+function render(){
+  setTimeout(()=>{if(typeof srvS!=='undefined'&&srvS.state)setSrv(srvS.state,srvS.msg)},0);
+  const app=$('#app');app.innerHTML='';let p=parseRoute(route);
+  const isT=p&&(p.st||p.tab==='teacher');
+  if(p&&((isT&&!(S.role==='teacher'&&tAuth))||(!isT&&!activeId))){p=null;route='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(!p){if(S.role==='teacher'&&tAuth)teacherHome(app);else if(activeId)home(app);else gate(app)}
+  else if(p.st)studentDetail(app,p.st);else if(p.tab==='teacher')teacherView(app,p.ch);else studentView(app,p.ch,p.tab)
+  if(pendingScroll){const el=document.getElementById(pendingScroll);pendingScroll=null;if(el){el.scrollIntoView({block:'start'});return}}
+  window.scrollTo(0,0);const t=$('#ttl',app);if(t)t.focus({preventScroll:true});
+}
+function nav(r,scroll){pendingScroll=scroll||null;route=r;render();try{if(hashRoute()!==r){location.hash=r;ignore=true}}catch(e){}}
+window.addEventListener('hashchange',()=>{if(ignore){ignore=false;return}route=hashRoute();render()});
+window.addEventListener('pageshow',e=>{if(e.persisted){tAuth=false;tPw='';setActive('');S.role='student';route='';render()}});
+const tabNow=()=>{const p=parseRoute(route);return p?p.tab:'read'};
+function rerenderQuiz(){const h=$('#quizhost');if(h)renderQuiz(h,curCh)}
+const ACT={
+  home:()=>nav(''),
+  role:a=>{if(a==='teacher'&&!tAuth){S.role='student';nav('');render();return}S.role=a==='teacher'?'teacher':'student';if(S.role==='student'){tAuth=false;tPw=''}setActive('');nav('')},
+  setid:v=>{const r=checkNo(v);if(r.err){const m=$('#sidmsg');if(m)m.textContent=r.err;return}const id=r.id;tAuth=false;tPw='';setActive(id);S.role='student';histNote='';if(!DB.students[id]){DB.students[id]={ch:{},made:Date.now()};saveDB()}nav('');loadHistory(id)},
+  first:()=>{progReady=false;progBase=null;progDirty=false;clearTimeout(progTimer);bkPending=null;bkMsg='';tAuth=false;tPw='';setActive('');S.role='student';nav('')},
+  stu:a=>nav('st-'+a),
+  del:a=>{if(delArm!==a){delArm=a;if(parseRoute(route)&&parseRoute(route).st)render();else teacherList();return}delArm='';delete DB.students[a];delete T.rows[a];delete SRVP[a];saveDB();saveT();if(parseRoute(route)&&parseRoute(route).st)nav('');else teacherList();if(SB_OK&&tPw)sbDelete(a).then(r=>{sbT.msg=r.err?'':`학생 ${a}의 서버 제출 기록 ${r.n}건도 삭제했어요.`;sbT.err=r.err||'';sbT.rows=null;sbLoad()})},
+  open:a=>nav(`${a}-${S.role==='teacher'?'teacher':'read'}`),
+  tab:a=>{if(a!=='read'&&!rec(curCh).read)return;nav(`${curCh}-${a}`)},
+  tch:a=>nav(`${a}-teacher`),
+  jump:a=>{const el=document.getElementById(a);if(el)el.scrollIntoView({block:'start'})},
+  reread:a=>nav(`${curCh}-read`,a),
+  hint:a=>{const Q=qs_(curCh);Q.h[a]=1;touch(curCh);const q=CH[curCh].qs.find(x=>x.id===a),box=$(`[data-hint="${a}"]`);if(box)box.innerHTML=hintHTML(Q,q)},
+  submit:()=>{const Q=qs_(curCh);Q.att.push({a:{...Q.a}});Q.mode='result';touch(curCh);sendResult(quizRow(curCh,Q));rerenderQuiz();const t=$('#qresult');if(t){t.scrollIntoView({block:'start'});t.focus({preventScroll:true})}const tb=$('.tab[data-arg="quiz"]');if(tb){tb.innerHTML=`확인 문제<span class="dot">${score(curCh,Q.att[Q.att.length-1])}/${CH[curCh].qs.length}</span>`}},
+  retry:()=>{const Q=qs_(curCh);Q.mode='edit';touch(curCh);rerenderQuiz();window.scrollTo(0,0)},
+  tosum:()=>nav(`${curCh}-sum`),
+  bkdl:()=>{const ok=downloadJSON(backupObj(),'빅데이터_기록_'+activeId+'.json');bkMsg=ok?'백업 파일 받기를 요청했어요. 브라우저의 다운로드 목록에서 파일이 받아졌는지 확인해 주세요. 받아지지 않으면 이 화면에서는 백업을 쓸 수 없어요.':'<span class="bad">이 화면에서는 파일을 받을 수 없어요.</span>';home($('#app'))},
+  bkyes:()=>{if(bkPending)doRestore(bkPending)},
+  bkno:()=>{bkPending=null;bkMsg='덮어쓰지 않았어요. 현재 기록이 그대로 남아 있어요.';home($('#app'))},
+  srvretry:()=>{srvS.closed=false;sendPending(true)},
+  sbref:()=>{sbT.msg='';sbT.arm='';sbLoad()},
+  sdel:async a=>{if(sbT.arm!==a){sbT.arm=a;sbT.msg='';drawSrv();return}sbT.arm='';sbT.busy=true;drawSrv();delete SRVP[a];delete DB.students[a];delete T.rows[a];saveDB();saveT();const r=await sbDelete(a);sbT.busy=false;
+    if(r.err){sbT.err=r.err;sbT.msg='';drawSrv();return}sbT.msg=`학생 ${a}의 서버 제출 기록 ${r.n}건을 삭제했어요.`;sbT.rows=null;await sbLoad()},
+  mark:a=>{const k=a+'|'+curCh;T.chk[k]=!T.chk[k];saveT();refreshT()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset.arg,b,e)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.readok!==undefined){rec(curCh).read=t.checked;touch(curCh);const tb=$('#tolab');if(tb)tb.disabled=!t.checked;const nv=$('nav.tabs');if(nv)nv.innerHTML=tabsHTML(curCh,'read');return}if(!t.closest('#quizhost'))return;
+  if(t.dataset.q){const Q=qs_(curCh);Q.a[t.dataset.q]=+t.value;touch(curCh);$$(`input[name="${curCh}-${t.dataset.q}"]`).forEach(i=>i.closest('.opt').classList.toggle('on',i===t));const n=CH[curCh].qs.filter(q=>Q.a[q.id]!==undefined).length,c=$('#ansct');if(c)c.textContent=`답한 문항 ${n} / ${CH[curCh].qs.length} · 비운 문항은 틀린 것으로 처리돼요`}
+  else if(t.dataset.chk!==undefined){const Q=qs_(curCh);Q.chk[+t.dataset.chk]=t.checked?1:0;touch(curCh)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='tq'){TQ=t.value;teacherList();return}if(t.id==='essay'&&t.closest('#quizhost')){const Q=qs_(curCh);Q.t=t.value;touch(curCh)}});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render());new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+(function(){const b=document.createElement('div');b.id='srvbar';b.hidden=true;b.setAttribute('role','status');b.setAttribute('aria-live','polite');
+  b.innerHTML='<span id="srvtxt"></span> <button type="button" class="btn small" data-act="srvretry" hidden>다시 보내기</button><button type="button" id="srvx" aria-label="알림 닫기" title="닫기">✕</button>';b.querySelector('#srvx').addEventListener('click',()=>{srvS.closed=true;b.hidden=true;document.body.classList.remove('srvpad')});document.body.appendChild(b);
+  window.addEventListener('online',()=>{if(pend.length)sendPending(true)});
+  if(pend.length&&SB_OK)setTimeout(()=>sendPending(true),1500)})();
+route='';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+render();
+})();
+</script>
+</body>
+</html>
